@@ -4,7 +4,7 @@
 
 解压管理器发行包，运行 `bash scripts/install.sh`。默认程序目录为 `~/.local/share/onecat-studio-app`，数据目录为 `~/.local/share/onecat-studio`。安装器支持 `--prefix`、`--state-dir`、`--no-service`，无需安装 CUDA、Node 或系统 Python。需 Linux x86_64 / glibc；GPU 驱动由主机提供。
 
-推理 API 默认开放给局域网。打开「服务 → API」可复制本机活动网卡的接入地址（默认端口 8888），同一局域网的客户端使用该地址和 API Key。管理页面默认从本机访问。远端管理可使用 `ssh -L 8888:127.0.0.1:8888 -p PORT USER@HOST` 后打开本机浏览器。首次管理员初始化只接受本机连接或 SSH 转发。设置页可修改端口，重启 Studio 后生效。显式传入 `--host 127.0.0.1` 可将整个服务限制在本机。
+推理 API 默认开放给局域网。打开「服务 → API」可复制本机活动网卡的接入地址（默认端口 8880），同一局域网的客户端使用该地址和 API Key。管理页面默认从本机访问。远端管理可使用 `ssh -L 8880:127.0.0.1:8880 -p PORT USER@HOST` 后打开本机浏览器。首次管理员初始化只接受本机连接或 SSH 转发。设置页可修改端口，重启 Studio 后生效。显式传入 `--host 127.0.0.1` 可将整个服务限制在本机。
 
 本机桌面需要让 Codex 直接操作当前系统用户的文件时，可以设置 `ONECAT_LOCAL_DESKTOP=1` 启动 Studio，再用同一用户和管理器 Python 执行 `python -m onecat.agent.desktop`。启动器向独立的回环监听器交付一次性票据，打开本机 Agent 页面。在这里创建的桌面项目只对本机桌面会话可见。普通浏览器和反向代理继续使用原有的 Agent 沙箱。
 

@@ -779,7 +779,7 @@ def create_app() -> FastAPI:
         payload = payload or {}
         if payload.get("release_id") != updates.protocol.release_id(manifest):
             raise HTTPException(409, "版本信息已变化，请重新检查更新 / Check the release again")
-        port = int(db.settings().get("port") or 8888)
+        port = int(db.settings().get("port") or 8880)
         try:
             started = updates.start(manifest, port=port,
                                     switch_to_release=payload.get("switch_to_release") is True)

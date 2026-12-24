@@ -132,7 +132,7 @@ def settings() -> dict:
         "update_channel": None,
         "default_runtime_id": None,
         "host": "0.0.0.0",
-        "port": 8888,
+        "port": 8880,
         "locale": "zh-CN",
         "theme": "system",
         **stored,

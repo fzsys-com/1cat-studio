@@ -107,12 +107,12 @@ python3.12 -m venv .venv
 npm ci --prefix studio/frontend
 npm run build:onecat --prefix studio/frontend
 
-PYTHONPATH=studio/backend .venv/bin/python -m onecat --port 8888
+PYTHONPATH=studio/backend .venv/bin/python -m onecat --port 8880
 ```
 
 源码依赖包含一键安装推理环境所需的 `uv`，可以直接用 `.venv/bin/python` 启动。已有源码部署可重跑上面的 `pip install` 命令并重启 Studio，再重试安装。
 
-打开 **http://127.0.0.1:8888**，设置管理员密码，然后：
+打开 **http://127.0.0.1:8880**，设置管理员密码，然后：
 
 1. 在安装引导中安装推理环境，或导入已有环境。
 2. 导入本地模型，或从适配目录下载模型。
@@ -134,7 +134,7 @@ npm run watch:onecat --prefix studio/frontend
 如果 Studio 运行在服务器上，先建立 SSH 转发，再打开本机浏览器。将下例的端口、用户名和地址替换为实际值：
 
 ```bash
-ssh -L 8888:127.0.0.1:8888 -p 22 user@your-server
+ssh -L 8880:127.0.0.1:8880 -p 22 user@your-server
 ```
 
 ### 分析运行日志
@@ -170,7 +170,7 @@ POST /v1/completions
 例如，使用服务页中的模型名称发起请求。下面的 `onecat-model` 是默认服务模型名；`ONECAT_API_KEY` 请在自己的环境中设置。
 
 ```bash
-curl http://127.0.0.1:8888/v1/chat/completions \
+curl http://127.0.0.1:8880/v1/chat/completions \
   -H "Authorization: Bearer ${ONECAT_API_KEY}" \
   -H "Content-Type: application/json" \
   -d '{

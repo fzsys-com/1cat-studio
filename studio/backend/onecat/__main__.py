@@ -131,7 +131,7 @@ def main():
         settings = db.settings()
         host = args.host or "0.0.0.0"
         os.environ["ONECAT_STUDIO_BIND_MODE"] = "explicit" if args.host else "auto"
-        preferred_port = int(args.port or settings["port"] or 8888)
+        preferred_port = int(args.port or settings["port"] or 8880)
         allow_fallback = args.port is None and os.environ.get("ONECAT_STUDIO_STRICT_PORT") != "1"
         primary_sock, port = bind_available_socket(
             host, preferred_port, allow_fallback=allow_fallback

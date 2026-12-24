@@ -482,7 +482,7 @@ def _start_deb_ota(manifest: dict, current: dict, *, port: int) -> dict:
         manifest_path = work / "release.json"
         protocol.atomic_json(manifest_path, manifest)
         os.chmod(manifest_path, 0o644)
-        listen_port = int(os.environ.get("ONECAT_STUDIO_PORT") or os.environ.get("ONECAT_STUDIO_LISTEN_PORT") or port or 8888)
+        listen_port = int(os.environ.get("ONECAT_STUDIO_PORT") or os.environ.get("ONECAT_STUDIO_LISTEN_PORT") or port or 8880)
         write_status(
             stage="queued",
             version=manifest["version"],
