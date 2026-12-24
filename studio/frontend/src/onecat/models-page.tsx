@@ -518,7 +518,7 @@ export function ProfileEditor({
       const profile = await mutation<Profile>("/api/profiles", {
         ...p, dtype: undefined, kv_cache_dtype: p.kv_cache_dtype || undefined, ple_offload: pleMode, speculative_config: specOverride === null ? undefined : wantsDraft ? (hasBundledDraft ? specValue : { ...specValue, model: draftPath }) : spec.trim() ? JSON.parse(spec) : null,
         extra_args: JSON.parse(extras), default_sampling: { ...p.default_sampling, max_tokens: null },
-        max_num_batched_tokens: undefined, attention_backend: undefined, quantization: undefined,
+        attention_backend: undefined, quantization: undefined,
         tool_calling: undefined, tool_parser: undefined,
         vision_enabled: caps?.vision ? !!p.vision_enabled : undefined,
         enable_prefix_caching: undefined, enforce_eager: undefined,
@@ -680,7 +680,7 @@ export function ProfileEditor({
             {Array.from(
               new Set(
                 isNativeV2
-                  ? [1, 4, 8, 16, 32, 64, p.max_num_seqs || 4]
+                  ? [1, 2, 4, 8, 16, 32, 64, p.max_num_seqs || 4]
                   : [1, 2, 4, 8, p.max_num_seqs || 4],
               ),
             )
@@ -1276,22 +1276,6 @@ export function ProfileEditor({
                 onChange={(e) => {
                   const v = Number(e.target.value);
                   if (Number.isFinite(v) && v > 0) set("max_num_batched_tokens", Math.min(32768, Math.round(v)));
-                }}
-              />
-            </Field>
-            <Field
-              label={t("最大并发序列 (--max-concurrency)", "Max concurrent sequences (--max-concurrency)")}
-              hint={t("序列越少，GDN 状态池与 CUDA graph 显存预留越低；修改后自动切回自定义模式（AUTO 模式下由引擎按显存自动分配）。", "Fewer sequences lowers GDN state-pool and CUDA-graph VRAM reservations; editing switches back to Custom mode (AUTO allocates by VRAM).")}
-            >
-              <Input
-                type="number"
-                min={1}
-                max={64}
-                step={1}
-                value={String(p.max_num_seqs || 4)}
-                onChange={(e) => {
-                  const v = Number(e.target.value);
-                  if (Number.isFinite(v) && v >= 1) set("max_num_seqs", Math.min(64, Math.round(v)));
                 }}
               />
             </Field>
