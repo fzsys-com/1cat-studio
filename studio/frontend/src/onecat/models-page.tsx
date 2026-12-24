@@ -392,6 +392,7 @@ export function ProfileEditor({
     const manualKeys = new Set<keyof Profile>([
       "max_model_len",
       "max_num_seqs",
+      "max_num_batched_tokens",
       "kv_cache_dtype",
       "gpu_memory_utilization",
       "dtype",
@@ -934,7 +935,7 @@ export function ProfileEditor({
       </div>
       <ErrorNotice error={capError} />
       {capError && <Button variant="outline" onClick={() => setCapRevision(value => value + 1)}>{t("重新检查模型能力", "Retry capability check")}</Button>}
-      <AdvancedSettings needsGpu={p.gpu_uuids.length === 0}>
+      <AdvancedSettings needsGpu={p.gpu_uuids.length === 0 || isNativeV2}>
       <div className="oc-form-grid">
         {!modelId && <Field label={t("方案名称", "Configuration name")}>
           <Input value={p.name} onChange={(e) => set("name", e.target.value)} />
@@ -1262,6 +1263,38 @@ export function ProfileEditor({
         </div>
         {isNativeV2 && (
           <div className="oc-form-grid">
+            <Field
+              label={t("Prefill 分块 (--prefill-chunk)", "Prefill chunk (--prefill-chunk)")}
+              hint={t("引擎 scratch 显存预留随该值缩放：调小（如 4096）可腾出显存给 KV Cache、支撑更长上下文；调大预填充更快。默认 8192。", "Scratch VRAM reservation scales with this value: smaller (e.g. 4096) frees VRAM for KV cache and longer contexts; larger speeds up prefill. Default 8192.")}
+            >
+              <Input
+                type="number"
+                min={512}
+                max={32768}
+                step={512}
+                value={String(p.max_num_batched_tokens || 4096)}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  if (Number.isFinite(v) && v > 0) set("max_num_batched_tokens", Math.min(32768, Math.round(v)));
+                }}
+              />
+            </Field>
+            <Field
+              label={t("最大并发序列 (--max-concurrency)", "Max concurrent sequences (--max-concurrency)")}
+              hint={t("序列越少，GDN 状态池与 CUDA graph 显存预留越低；修改后自动切回自定义模式（AUTO 模式下由引擎按显存自动分配）。", "Fewer sequences lowers GDN state-pool and CUDA-graph VRAM reservations; editing switches back to Custom mode (AUTO allocates by VRAM).")}
+            >
+              <Input
+                type="number"
+                min={1}
+                max={64}
+                step={1}
+                value={String(p.max_num_seqs || 4)}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  if (Number.isFinite(v) && v >= 1) set("max_num_seqs", Math.min(64, Math.round(v)));
+                }}
+              />
+            </Field>
             <Field
               label={t("L2 主机内存 HiCache (GiB)", "L2 CPU RAM HiCache (GiB)")}
               hint={t("0 为关闭；>0 时将冷 KV 换出至锁页主机内存", "0 disables; >0 offloads cold KV blocks to pinned CPU RAM")}
