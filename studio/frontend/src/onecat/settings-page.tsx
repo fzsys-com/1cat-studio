@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-1Cat-Community-1.0
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Check,
   Download,
   HardDrive,
+  LogOut,
   Monitor,
   Moon,
   PackageOpen,
@@ -13,7 +14,9 @@ import {
   Sparkles,
   Sun,
   Trash2,
+  Upload,
 } from "lucide-react";
+import { TITLE_DEFAULT, LOGO_DEFAULT, setBranding, getBranding } from "./branding";
 import { Segments } from "./motion";
 import { Button } from "@/onecat/ui";
 import { Input } from "@/onecat/ui";
@@ -128,6 +131,35 @@ export function SettingsPage() {
       applyAccent(v);
       localStorage.setItem("onecat_accent", v);
     }
+  }
+  const [signingOut, setSigningOut] = useState(false);
+  const [siteTitle, setSiteTitle] = useState(() => getBranding().title);
+  const [siteLogo, setSiteLogo] = useState(() => getBranding().logo);
+  const logoInputRef = useRef<HTMLInputElement>(null);
+  function changeTitle(next: string) {
+    setSiteTitle(next);
+    setBranding({ title: next });
+  }
+  function changeLogo(dataUrl: string) {
+    setSiteLogo(dataUrl);
+    setBranding({ logo: dataUrl });
+  }
+  function onLogoFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    const input = e.target;
+    if (!file) return;
+    if (file.size > 1024 * 1024) {
+      toast.error(t("Logo 图片过大，请选择 1MB 以内的图片", "Logo image too large — please choose one under 1MB"));
+      input.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || "");
+      if (dataUrl.startsWith("data:")) changeLogo(dataUrl);
+    };
+    reader.readAsDataURL(file);
+    input.value = "";
   }
   const [backup, setBackup] = useState(""),
     [restore, setRestore] = useState(""),
@@ -245,6 +277,55 @@ export function SettingsPage() {
                     aria-label={t("重点色十六进制值", "Accent hex value")}
                   />
                   <Button type="button" variant="outline" onClick={() => changeAccent(ACCENT_DEFAULT)}>
+                    {t("默认", "Default")}
+                  </Button>
+                </div>
+              </div>
+              <div className="oc-appearance-row">
+                <div className="oc-appearance-copy">
+                  <strong>{t("站点标题", "Site title")}</strong>
+                  <small>{t("显示在浏览器标签页与登录页的站点名称", "Site name shown in the browser tab and on the sign-in page")}</small>
+                </div>
+                <div className="oc-appearance-accent">
+                  <input
+                    type="text"
+                    className="oc-accent-hex"
+                    value={siteTitle}
+                    onChange={(e) => changeTitle(e.target.value)}
+                    placeholder={TITLE_DEFAULT}
+                    spellCheck={false}
+                    maxLength={60}
+                    aria-label={t("站点标题", "Site title")}
+                    style={{ width: 220 }}
+                  />
+                  <Button type="button" variant="outline" onClick={() => changeTitle(TITLE_DEFAULT)}>
+                    {t("默认", "Default")}
+                  </Button>
+                </div>
+              </div>
+              <div className="oc-appearance-row">
+                <div className="oc-appearance-copy">
+                  <strong>{t("站点 Logo", "Site logo")}</strong>
+                  <small>{t("侧栏与登录页显示的标志，可上传图片（1MB 以内）", "Logo shown in the sidebar and on the sign-in page — upload an image (up to 1MB)")}</small>
+                </div>
+                <div className="oc-appearance-accent">
+                  <img
+                    src={siteLogo}
+                    alt=""
+                    style={{ width: 36, height: 36, borderRadius: 8, objectFit: "cover" }}
+                  />
+                  <Button type="button" variant="outline" onClick={() => logoInputRef.current?.click()}>
+                    <Upload size={15} />
+                    {t("上传", "Upload")}
+                  </Button>
+                  <input
+                    ref={logoInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={onLogoFile}
+                    style={{ display: "none" }}
+                  />
+                  <Button type="button" variant="outline" onClick={() => changeLogo(LOGO_DEFAULT)}>
                     {t("默认", "Default")}
                   </Button>
                 </div>
@@ -751,6 +832,33 @@ export function SettingsPage() {
             {t("恢复此备份", "Restore this backup")}
           </Action>
         </details>
+      </div>
+      <div className="oc-panel" id="settings-signout">
+        <h2>{t("账户", "Account")}</h2>
+        <div className="oc-row">
+          <p className="oc-muted" style={{ margin: 0 }}>
+            {t("退出当前账户并返回登录页", "Sign out of the current account and return to the sign-in page")}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={signingOut}
+            onClick={async () => {
+              if (signingOut) return;
+              setSigningOut(true);
+              try {
+                await mutation("/api/auth/logout");
+                window.location.reload();
+              } catch (error) {
+                toast.error((error as Error).message);
+                setSigningOut(false);
+              }
+            }}
+          >
+            <LogOut size={15} />
+            {signingOut ? t("正在退出…", "Signing out…") : t("退出登录", "Sign out")}
+          </Button>
+        </div>
       </div>
       <Modal
         open={!!deleteTarget}

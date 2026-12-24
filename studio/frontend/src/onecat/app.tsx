@@ -25,6 +25,7 @@ import { AgentPage } from "./agent-page";
 import { PerformancePage } from "./performance-page";
 import { ServicePage } from "./service-page";
 import { SettingsPage, applyTheme, applyAccent, ACCENT_DEFAULT } from "./settings-page";
+import { useBranding, applyBrandingAtBoot } from "./branding";
 import {
   CeremonialLaunchCurtain,
   OnboardingExperience,
@@ -168,6 +169,7 @@ const router = createRouter({
 
 export function App() {
   const t = useText();
+  const branding = useBranding();
   const { data, error, refresh } = useQuery<{
     initialized: boolean;
     authenticated: boolean;
@@ -206,6 +208,7 @@ export function App() {
     const theme = localStorage.getItem("onecat_theme") || "system";
     applyTheme(theme);
     applyAccent(localStorage.getItem("onecat_accent") || ACCENT_DEFAULT);
+    applyBrandingAtBoot();
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const update = () => {
       if ((localStorage.getItem("onecat_theme") || "system") === "system")
@@ -233,11 +236,11 @@ export function App() {
         <div className="oc-login-screen">
           <img
             className="oc-brand-logo oc-login-logo"
-            src="/onecat.jpg?v=20260907b"
+            src={branding.logo}
             alt=""
             draggable={false}
           />
-          <h1>1Cat Studio</h1>
+          <h1>{branding.title}</h1>
           {error ? (
             <ErrorNotice error={error} />
           ) : (
@@ -341,11 +344,11 @@ export function App() {
           >
             <img
               className="oc-brand-logo oc-login-logo"
-              src="/onecat.jpg?v=20260907b"
+              src={branding.logo}
               alt=""
               draggable={false}
             />
-            <h1>1Cat Studio</h1>
+            <h1>{branding.title}</h1>
             <p>{t("登录本地推理工作台", "Sign in to your inference workbench")}</p>
             <Field label={t("密码", "Password")}>
               <div style={{ position: "relative" }}>

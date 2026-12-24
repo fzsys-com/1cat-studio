@@ -2,7 +2,7 @@ import { CreativeModes } from "./creative/modes";
 // SPDX-License-Identifier: LicenseRef-1Cat-Community-1.0
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { Dialog, DropdownMenu } from "radix-ui";
+import { Dialog } from "radix-ui";
 import { motion } from "motion/react";
 import {
   MessageSquare,
@@ -12,7 +12,6 @@ import {
   Server,
   Settings,
   SquarePen,
-  LogOut,
   LoaderCircle,
   PanelTop,
   Upload,
@@ -21,7 +20,6 @@ import {
   History,
   X,
   Menu,
-  UserRound,
   Search,
 } from "lucide-react";
 import { CommandPalette } from "./command-palette";
@@ -60,6 +58,7 @@ import {
 } from "./conversation-modes";
 import { useBrowserState } from "./browser-state";
 import { SPRING, SpringNumber, useInterfaceMotion } from "./motion";
+import { useBranding } from "./branding";
 
 function useMedia(query: string) {
   const [matches, setMatches] = useState(() => matchMedia(query).matches);
@@ -85,6 +84,7 @@ function Hint({ label, children }: { label: string; children: ReactNode }) {
 
 export function Shell() {
   const t = useText();
+  const branding = useBranding();
   const [chatToolsTarget, setChatToolsTarget] = useState<HTMLDivElement | null>(null);
   const path = useRouterState({ select: (s) => s.location.pathname });
   const prevPath = useRef(path);
@@ -179,7 +179,6 @@ export function Shell() {
   const historyTrigger = useRef<HTMLButtonElement>(null);
   const menuTrigger = useRef<HTMLButtonElement>(null);
   const pinnedPanel = useRef<HTMLElement>(null);
-  const [signingOut, setSigningOut] = useState(false);
   useEffect(() => {
     if (!mobile) setMobileOpen(false);
   }, [mobile]);
@@ -415,82 +414,28 @@ export function Shell() {
   useEffect(() => {
     setDiagnosticClientCaptureActive(diagActive);
   }, [diagActive]);
-  const accountItems = (
-    <>
-      <DropdownMenu.Item asChild>
-        <Link to="/settings">
-          <Settings size={17} />
-          <span>{t("设置", "Settings")}</span>
-          {hasStudioUpdate && (
-            <span className="oc-update-menu-pill">
-              {updateInfo?.latest_display ? `v${updateInfo.latest_display}` : t("新版本", "New")}
-            </span>
-          )}
-        </Link>
-      </DropdownMenu.Item>
-      {diagActive && (
-        <DropdownMenu.Item asChild>
-          <a href="/settings#settings-diagnostics">
-            <span className="oc-diag-live-dot" aria-hidden="true" />
-            <span>{t("诊断模式运行中", "Diagnostic mode")}</span>
-            {diagStatus?.code && <span className="oc-diag-menu-code">{diagStatus.code}</span>}
-          </a>
-        </DropdownMenu.Item>
+  const settingsLink = (
+    <Link
+      to="/settings"
+      className="oc-rail-link"
+      aria-label={t("设置", "Settings")}
+      aria-current={path === "/settings" ? "page" : undefined}
+    >
+      {path === "/settings" && (
+        <motion.span
+          className="oc-nav-highlight"
+          layoutId="onecat-rail"
+          transition={enabled ? SPRING.fluid : { duration: 0 }}
+        />
       )}
-      <DropdownMenu.Item asChild>
-        <Link to="/setup">
-          <PanelTop size={17} />
-          {t("安装引导", "Setup")}
-        </Link>
-      </DropdownMenu.Item>
-      <DropdownMenu.Separator />
-      <DropdownMenu.Item
-        disabled={signingOut}
-        onSelect={async () => {
-          if (signingOut) return;
-          setSigningOut(true);
-          try {
-            await mutation("/api/auth/logout");
-            window.location.reload();
-          } catch (error) {
-            toast.error((error as Error).message);
-            setSigningOut(false);
-          }
-        }}
-      >
-        <LogOut size={17} />
-        {t("退出登录", "Sign out")}
-      </DropdownMenu.Item>
-    </>
-  );
-  const accountMenu = (
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger asChild>
-        <button
-          type="button"
-          className="oc-icon-button oc-account-trigger"
-          aria-label={t("设置与账户", "Settings and account")}
-        >
-          {mobileOpen ? <UserRound size={20} strokeWidth={1.7} /> : <Settings size={20} strokeWidth={1.7} />}
-          {(hasStudioUpdate || diagActive) && (
-            <i
-              className={diagActive ? "oc-update-dot is-diag" : "oc-update-dot"}
-              aria-label={diagActive ? t("诊断模式运行中", "Diagnostic mode active") : t("有可用更新", "Update available")}
-            />
-          )}
-        </button>
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content
-          className="oc-account-menu"
-          side="right"
-          align="end"
-          sideOffset={12}
-        >
-          {accountItems}
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
+      <Settings size={20} strokeWidth={1.7} />
+      {(hasStudioUpdate || diagActive) && (
+        <i
+          className={diagActive ? "oc-update-dot is-diag" : "oc-update-dot"}
+          aria-label={diagActive ? t("诊断模式运行中", "Diagnostic mode active") : t("有可用更新", "Update available")}
+        />
+      )}
+    </Link>
   );
   return (
     <div className="oc-shell">
@@ -498,11 +443,11 @@ export function Shell() {
         <Link
           {...conversation.target}
           className="oc-rail-brand"
-          aria-label="1Cat Studio"
+          aria-label={branding.title}
         >
           <img
             className="oc-brand-logo"
-            src="/onecat.jpg?v=20260907b"
+            src={branding.logo}
             alt=""
             draggable={false}
           />
@@ -523,7 +468,7 @@ export function Shell() {
             <History size={20} strokeWidth={1.7} />
           </button>
         </Hint>
-        <div className="oc-rail-bottom">{accountMenu}</div>
+        <div className="oc-rail-bottom">{settingsLink}</div>
       </aside>
       {pinned && (
         <aside
@@ -701,7 +646,7 @@ export function Shell() {
             }}
           >
             <header>
-              <Dialog.Title>1Cat Studio</Dialog.Title>
+              <Dialog.Title>{branding.title}</Dialog.Title>
               <Dialog.Close
                 className="oc-icon-button"
                 aria-label={t("关闭导航", "Close navigation")}
@@ -730,7 +675,6 @@ export function Shell() {
                 <PanelTop size={18} />
                 {t("安装引导", "Setup")}
               </Link>
-              {accountMenu}
             </footer>
           </Dialog.Content>
         </Dialog.Portal>
