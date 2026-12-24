@@ -118,6 +118,17 @@ export function SettingsPage() {
   const versions = useRef<Partial<Record<keyof Settings, number>>>({});
   const baseline = saved ?? data;
   const settings = baseline && { ...baseline, ...pending };
+  const [accent, setAccent] = useState(
+    () => localStorage.getItem("onecat_accent") || ACCENT_DEFAULT,
+  );
+  function changeAccent(next: string) {
+    const v = next.trim();
+    setAccent(v);
+    if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(v)) {
+      applyAccent(v);
+      localStorage.setItem("onecat_accent", v);
+    }
+  }
   const [backup, setBackup] = useState(""),
     [restore, setRestore] = useState(""),
     [passwordOpen, setPasswordOpen] = useState(false),
@@ -205,6 +216,38 @@ export function SettingsPage() {
                     </button>
                   ))}
                 </Segments>
+              </div>
+              <div className="oc-appearance-row">
+                <div className="oc-appearance-copy">
+                  <strong>{t("重点色", "Accent color")}</strong>
+                  <small>{t("按钮与高亮使用的重点颜色，填入十六进制色值", "Accent color for buttons and highlights — enter a hex value")}</small>
+                </div>
+                <div className="oc-appearance-accent">
+                  <input
+                    type="color"
+                    className="oc-accent-picker"
+                    value={/^#[0-9a-fA-F]{6}$/.test(accent) ? accent : ACCENT_DEFAULT}
+                    onChange={(e) => changeAccent(e.target.value)}
+                    aria-label={t("重点色", "Accent color")}
+                  />
+                  <input
+                    type="text"
+                    className="oc-accent-hex"
+                    value={accent}
+                    onChange={(e) => changeAccent(e.target.value)}
+                    onBlur={(e) => {
+                      if (!/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(e.target.value.trim()))
+                        setAccent(localStorage.getItem("onecat_accent") || ACCENT_DEFAULT);
+                    }}
+                    placeholder="#9F0404"
+                    spellCheck={false}
+                    maxLength={7}
+                    aria-label={t("重点色十六进制值", "Accent hex value")}
+                  />
+                  <Button type="button" variant="outline" onClick={() => changeAccent(ACCENT_DEFAULT)}>
+                    {t("默认", "Default")}
+                  </Button>
+                </div>
               </div>
               <div className="oc-appearance-row">
                 <div className="oc-appearance-copy">
@@ -824,4 +867,32 @@ export function applyTheme(theme: string) {
       window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.classList.toggle("dark", dark);
   document.documentElement.style.colorScheme = dark ? "dark" : "light";
+}
+
+export const ACCENT_DEFAULT = "#9F0404";
+const ACCENT_VARS = [
+  "--primary",
+  "--ring",
+  "--oc-display-accent",
+  "--sidebar-primary",
+  "--sidebar-accent",
+  "--chart-1",
+] as const;
+function accentForeground(hex: string): string {
+  const m = hex.replace("#", "");
+  const full = m.length === 3 ? m.split("").map((c) => c + c).join("") : m;
+  const r = parseInt(full.slice(0, 2), 16);
+  const g = parseInt(full.slice(2, 4), 16);
+  const b = parseInt(full.slice(4, 6), 16);
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return lum > 0.55 ? "#111114" : "#ffffff";
+}
+export function applyAccent(hex: string) {
+  const v = hex.trim();
+  if (!/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(v)) return;
+  const root = document.documentElement;
+  for (const name of ACCENT_VARS) root.style.setProperty(name, v);
+  const fg = accentForeground(v);
+  root.style.setProperty("--primary-foreground", fg);
+  root.style.setProperty("--sidebar-accent-foreground", fg);
 }

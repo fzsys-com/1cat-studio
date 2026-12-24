@@ -24,7 +24,7 @@ import { ChatPage } from "./chat-page";
 import { AgentPage } from "./agent-page";
 import { PerformancePage } from "./performance-page";
 import { ServicePage } from "./service-page";
-import { SettingsPage, applyTheme } from "./settings-page";
+import { SettingsPage, applyTheme, applyAccent, ACCENT_DEFAULT } from "./settings-page";
 import {
   CeremonialLaunchCurtain,
   OnboardingExperience,
@@ -205,6 +205,7 @@ export function App() {
   useEffect(() => {
     const theme = localStorage.getItem("onecat_theme") || "system";
     applyTheme(theme);
+    applyAccent(localStorage.getItem("onecat_accent") || ACCENT_DEFAULT);
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const update = () => {
       if ((localStorage.getItem("onecat_theme") || "system") === "system")
