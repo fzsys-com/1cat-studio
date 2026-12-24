@@ -937,9 +937,9 @@ export function ProfileEditor({
       {capError && <Button variant="outline" onClick={() => setCapRevision(value => value + 1)}>{t("重新检查模型能力", "Retry capability check")}</Button>}
       <AdvancedSettings needsGpu={p.gpu_uuids.length === 0 || isNativeV2}>
       <div className="oc-form-grid">
-        {!modelId && <Field label={t("方案名称", "Configuration name")}>
+        <Field label={t("方案名称", "Configuration name")}>
           <Input value={p.name} onChange={(e) => set("name", e.target.value)} />
-        </Field>}
+        </Field>
         <Field label={t("运行环境", "Runtime")}>
           <select
             value={p.runtime_id}
