@@ -423,7 +423,7 @@ export function LiveGPUs({changes, devices, pending}: Props) {
       <header><h2><Layers size={18}/>{assigned.length ? t("推理显卡","Inference GPUs") : t("显卡","GPUs")}</h2><small>{main.length} GPU</small></header>
       {main.map(board)}
       {!main.length && <p>{t("等待 GPU 设备数据","Waiting for GPU inventory")}</p>}
-      {other.length > 0 && <details onToggle={e=>{if(!e.currentTarget.open && other.some(g=>g.uuid===selected)) setSelected(undefined);}}>
+      {other.length > 0 && <details open onToggle={e=>{if(!e.currentTarget.open && other.some(g=>g.uuid===selected)) setSelected(undefined);}}>
         <summary>{t("其他设备","Other devices")} ({other.length})</summary>{other.map(board)}
       </details>}
     </section>
