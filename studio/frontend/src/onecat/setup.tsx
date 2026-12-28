@@ -269,7 +269,7 @@ export function SetupPage() {
         <div><h2>{t("Agent 引擎", "Agent engine")} · OpenCode {agent?.version || ""}</h2>
           <p className="oc-muted">{agent?.installed && agent.ready !== false
             ? t("已内置 OpenCode，默认完全权限并自动接入当前运行模型。", "Bundled OpenCode is ready with full access and automatic model wiring.")
-            : t("OpenCode 运行环境未就绪，请检查安装包完整性。", "OpenCode runtime is not ready. Check the installation.")}</p></div>
+            : t("OpenCode 随 Studio 内置；运行环境未就绪时请运行 python3 studio/scripts/prepare-opencode.py。", "OpenCode ships with Studio; if the runtime is not ready, run python3 studio/scripts/prepare-opencode.py.")}</p></div>
         <Button variant="outline" asChild><Link to="/agent">{t("打开 Agent", "Open Agent")}<ArrowRight /></Link></Button>
       </div>
       </details>

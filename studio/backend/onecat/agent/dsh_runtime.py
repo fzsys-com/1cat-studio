@@ -48,7 +48,7 @@ def _resolve_binaries() -> tuple[str | None, str | None, str | None]:
 def info() -> dict:
     node_bin, dsh_entry, version = _resolve_binaries()
     installed = bool(dsh_entry)
-    error = None if installed else "DeepSeek Harness 运行时未安装，请更新完整 Studio 安装包 / DeepSeek Harness runtime is missing"
+    error = None if installed else "DeepSeek Harness 已不再随包提供，新任务默认使用 OpenCode / DeepSeek Harness is no longer bundled; new tasks use OpenCode by default"
     return {
         "engine": "dsh",
         "name": "DeepSeek Harness",
@@ -135,7 +135,7 @@ def prepare(project: dict, task: dict) -> tuple[list[str], dict[str, str], str, 
     """Prepare command, env, scoped token, and workspace cwd for DeepSeek Harness ACP."""
     node_bin, dsh_entry, _ = _resolve_binaries()
     if not dsh_entry:
-        raise ValueError("DeepSeek Harness 运行时未安装 / DeepSeek Harness runtime unavailable")
+        raise ValueError("DeepSeek Harness 已不再随包提供，新任务请使用 OpenCode / DeepSeek Harness is no longer bundled; use OpenCode")
 
     custom_path = project.get("path")
     workspace = (

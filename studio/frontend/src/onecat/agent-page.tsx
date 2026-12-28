@@ -903,7 +903,7 @@ export function AgentPage() {
       : !engineReady
         ? selectedRuntime?.error ||
           selectedRuntime?.sandbox_error ||
-          t(agentEngine === "dsh" ? "DeepSeek Harness 运行环境不可用，请检查安装状态。" : "OpenCode 运行环境不可用，请检查安装状态。", agentEngine === "dsh" ? "DeepSeek Harness is unavailable. Check the runtime setup." : "OpenCode is unavailable. Check the runtime setup.")
+          t(agentEngine === "dsh" ? "DeepSeek Harness 已停用，新任务默认使用 OpenCode。" : "OpenCode 运行环境不可用，请检查安装状态。", agentEngine === "dsh" ? "DeepSeek Harness is deprecated; new tasks use OpenCode by default." : "OpenCode is unavailable. Check the runtime setup.")
         : !activeAgentModel?.ready
           ? t("请在输入框下方选择并启动模型。", "Choose and start a model below the input.")
           : !activeAgentModel?.tool_calling

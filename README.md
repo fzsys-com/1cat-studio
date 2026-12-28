@@ -90,7 +90,7 @@
 | 部署平台 | Linux x86_64；通过现代浏览器访问。 |
 | 从源码构建 | Python 3.12、Node.js 22.12+、npm、Git。 |
 | 本地模型推理 | NVIDIA 驱动、与模型及硬件匹配的推理环境，以及足够的显存和磁盘空间。仅启动管理界面不会自动安装这些组件。 |
-| Agent | 准备 Codex 组件和执行沙箱；使用已启用工具调用的本地模型。 |
+| Agent | OpenCode 随 Studio 内置（见「启用 Agent」）；使用已启用工具调用的本地模型。 |
 | 原生图片 / 视频 | 包含对应原生创作模块的 1Cat-vLLM 环境、模型组件；视频 / 音频处理还需要 FFmpeg 和 FFprobe。 |
 
 项目包含四张 V100 32 GB 的部署与创作验证记录，这不是所有功能的最低硬件要求。请按具体模型与工作流选择配置。
@@ -100,6 +100,7 @@
 ```bash
 git clone https://github.com/1CatAI/1cat-studio.git
 cd 1cat-studio
+git submodule update --init   # 拉取内置 Agent harness：OpenCode 源码（studio/third_party/opencode，锁定发布标签）
 
 python3.12 -m venv .venv
 .venv/bin/python -m pip install --require-hashes -r studio/requirements-source.lock
@@ -143,19 +144,21 @@ ssh -L 8880:127.0.0.1:8880 -p 22 user@your-server
 
 ### 启用 Agent
 
-在仓库根目录准备固定版本的 Codex 组件：
+默认的 Agent harness 是 **OpenCode**（anomalyco/opencode），通过 ACP stdio 与 Studio 绑定，源码以子模块形式内置在 `studio/third_party/opencode`（锁定发布标签，不做修改），运行时二进制随 Studio 提供。首次从源码部署时，准备固定版本的 OpenCode 二进制：
 
 ```bash
-.venv/bin/python studio/scripts/prepare-agent.py
+python3 studio/scripts/prepare-opencode.py
 ```
 
-Agent 还需要可用的 bubblewrap 沙箱。若页面提示沙箱未就绪，由服务器管理员配置：
+脚本下载与子模块同版本的官方 release 并用 `SHA256SUMS` 校验，安装到 `studio/vendor/opencode/<版本>/`；已安装到 PATH 的 `opencode` 也可作为回退。安装包由 `studio/scripts/package.py` 构建时自动执行该脚本并打包，离线包开箱即用，无需单独安装 Agent 运行时。Agent 还需要可用的 bubblewrap 沙箱；若页面提示沙箱未就绪，由服务器管理员配置：
 
 ```bash
 sudo bash studio/scripts/install-agent-sandbox.sh
 ```
 
 随后在模型启动预设中启用受支持的工具调用能力，启动模型并进入 Agent 页面创建项目。执行限制、项目导入与命令说明见 [Agent 文档](studio/AGENT.md)。
+
+原先的 DeepSeek Harness（dsh）不再随包提供，仅保留适配器以便继续旧 dsh 任务；新任务默认使用 OpenCode。如需使用 Codex 引擎，另行运行 `.venv/bin/python studio/scripts/prepare-agent.py` 准备 Codex 组件。
 
 ### 接入自己的应用
 
@@ -223,7 +226,7 @@ python3 studio/scripts/check-source.py
 ### 与上游的合并策略
 
 - 定期将上游 `main` 合并进本 fork（`git merge upstream/main`），保留本 fork 的修改；冲突时以「上游新功能 + fork 修改并存」为准逐一裁决，不整文件覆盖。
-- **合并时不部署 DeepSeek Harness（dsh）**：不运行 `studio/scripts/prepare-dsh.py`，不下载或替换 `studio/vendor/deepseek-harness`，当前运行实例的 dsh 保持现状。需要升级 dsh 时单独评估 ACP 兼容性后再操作。
+- **Agent harness 不再部署 DeepSeek Harness（dsh）**：默认 harness 为 OpenCode（子模块 `studio/third_party/opencode` + `studio/scripts/prepare-opencode.py` 准备的内置二进制），不运行 `studio/scripts/prepare-dsh.py`。升级 OpenCode 时同步提升子模块标签与 `prepare-opencode.py` / `opencode_runtime.py` 中的版本，并重新运行准备脚本。
 - 合并后验证：前端 `npm run build`（`studio/frontend`）确认类型检查与打包通过；后端 `pytest studio/backend/onecat_tests` 与合并前基线对比失败集，排除新增回归。前端构建产物由后端按请求从磁盘读取，刷新页面即可生效，无需重启实例。
 
 ### 本 fork 的修改
@@ -239,6 +242,7 @@ python3 studio/scripts/check-source.py
 | 功能 | 站点品牌可编辑（Logo + 标题），齿轮图标直达设置页，登出按钮移到页面底部 |
 | 功能 | 外观设置可配置强调色，默认 `#9F0404` |
 | 功能 | 启动预设名称可在全部编辑模式下修改 |
+| 功能 | Agent harness 由 DeepSeek Harness 换为 OpenCode：子模块内置源码（`studio/third_party/opencode`，锁定 v2.6.7），`prepare-opencode.py` 准备内置二进制并随安装包分发；新任务默认走 OpenCode ACP，dsh 仅保留旧任务适配；去掉「DeepSeek Harness 运行时未安装」检查，Agent 开箱即用 |
 
 ## 源码许可
 

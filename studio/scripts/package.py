@@ -64,9 +64,9 @@ def main():
         raise SystemExit("Node.js/npm is required to build the Studio frontend")
     subprocess.run([npm, "run", "build:onecat"], cwd=STUDIO / "frontend", check=True)
     subprocess.run([shutil.which("python3"), str(STUDIO / "scripts/check-source.py")], check=True)
-    dsh_dir = Path(
+    opencode_dir = Path(
         subprocess.check_output(
-            [shutil.which("python3"), str(STUDIO / "scripts/prepare-dsh.py")],
+            [shutil.which("python3"), str(STUDIO / "scripts/prepare-opencode.py")],
             text=True,
         )
         .strip()
@@ -129,8 +129,8 @@ def main():
         )
     shutil.copytree(STUDIO / "frontend/dist", stage / "studio/frontend/dist")
     shutil.copytree(
-        dsh_dir,
-        stage / "studio/vendor/deepseek-harness" / dsh_dir.name,
+        opencode_dir,
+        stage / "studio/vendor/opencode" / opencode_dir.name,
         symlinks=True,
     )
     shutil.copytree(
