@@ -6,7 +6,7 @@
 
 它把 **1Cat-vLLM 模型部署 → 对话与 Agent → 创作与交付 → GPU 监测** 连成一套日常工作流程。你可以从已有的模型和推理环境开始，也可以通过安装引导准备环境、下载适配模型，直接使用已有配置，也可以在高级设置中调整。
 
-[为什么用它](#为什么用它) · [功能一览](#功能一览) · [界面预览](#界面预览) · [快速开始](#快速开始) · [文档](#文档) · [源码许可](#源码许可)
+[为什么用它](#为什么用它) · [功能一览](#功能一览) · [界面预览](#界面预览) · [快速开始](#快速开始) · [文档](#文档) · [Fork 说明](#fork-说明fzsys-com) · [源码许可](#源码许可)
 
 ![1Cat Studio：在同一页面中与本地模型对话、查看生成代码并运行网页预览](studio/docs/screenshots/chat-preview.png)
 
@@ -215,6 +215,30 @@ python3 studio/scripts/check-source.py
 离线安装包由 `.venv/bin/python studio/scripts/package.py` 构建，需要 `uv`。安装包包含应用、对应源码归档与第三方声明；推理环境和模型权重独立准备。浏览器验收脚本位于 `studio/scripts/`，需要额外安装 Playwright / Chromium。
 
 遇到问题或希望改进功能，可以在 [Issues](https://github.com/1CatAI/1cat-studio/issues) 中说明使用场景，并附上 Studio / 推理环境版本、GPU、模型及相关日志。请先移除密钥和私人数据。
+
+## Fork 说明（fzsys-com）
+
+本仓库是 [1CatAI/1cat-studio](https://github.com/1CatAI/1cat-studio) 的 fork（`fzsys-com/1cat-studio`），用于在自有 GPU 机器上长期自托管使用。`upstream` 指向官方仓库，`origin` 指向本 fork。
+
+### 与上游的合并策略
+
+- 定期将上游 `main` 合并进本 fork（`git merge upstream/main`），保留本 fork 的修改；冲突时以「上游新功能 + fork 修改并存」为准逐一裁决，不整文件覆盖。
+- **合并时不部署 DeepSeek Harness（dsh）**：不运行 `studio/scripts/prepare-dsh.py`，不下载或替换 `studio/vendor/deepseek-harness`，当前运行实例的 dsh 保持现状。需要升级 dsh 时单独评估 ACP 兼容性后再操作。
+- 合并后验证：前端 `npm run build`（`studio/frontend`）确认类型检查与打包通过；后端 `pytest studio/backend/onecat_tests` 与合并前基线对比失败集，排除新增回归。前端构建产物由后端按请求从磁盘读取，刷新页面即可生效，无需重启实例。
+
+### 本 fork 的修改
+
+以下修改均基于上游 v1.0.2 之后追加，合并上游时予以保留：
+
+| 类别 | 修改 |
+| --- | --- |
+| Bug 修复 | 统一 Studio 默认端口为 8880（设置、后端兜底与文档一致） |
+| Bug 修复 | 保存启动预设时 `prefill-chunk`（`max_num_batched_tokens`）曾被剥离，修复后正常下发；新增 conc=2 快捷 pill，移除冗余的并发输入框 |
+| 参数暴露 | 启动预设编辑器暴露 Prefill 分块（`--prefill-chunk`）与最大并发字段，可调小以腾出显存给 KV Cache、支撑更长上下文 |
+| 功能 | 性能页「其他设备」GPU 列表默认展开 |
+| 功能 | 站点品牌可编辑（Logo + 标题），齿轮图标直达设置页，登出按钮移到页面底部 |
+| 功能 | 外观设置可配置强调色，默认 `#9F0404` |
+| 功能 | 启动预设名称可在全部编辑模式下修改 |
 
 ## 源码许可
 
