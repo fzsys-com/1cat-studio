@@ -20,7 +20,7 @@ from starlette.responses import StreamingResponse
 from .. import auth, db
 from ..config import state_root
 from ..schemas import DEFAULT_MAX_NUM_SEQS, StrictModel
-from . import desktop, dsh_runtime, pi_runtime, projects, runtime, tasks
+from . import desktop, dsh_runtime, opencode_runtime, pi_runtime, projects, runtime, tasks
 
 def agent_access(request: Request):
     local = desktop.local_session(request)
@@ -57,7 +57,7 @@ class NewTask(StrictModel):
     thinking: bool | None = None
     thinking_effort: Literal["low", "medium", "high", "xhigh", "max"] | None = None
     mode: Literal["default", "plan"] = "default"
-    engine: Literal["dsh", "codex", "pi"] = "dsh"
+    engine: Literal["opencode", "dsh", "codex", "pi"] = "opencode"
     collaboration: Literal["single", "auto", "swarm"] = "single"
     model: str | None = Field(default=None, max_length=200)
     instance_id: str | None = Field(default=None, max_length=200)
@@ -74,7 +74,7 @@ class ContinueTask(StrictModel):
     thinking: bool | None = None
     thinking_effort: Literal["low", "medium", "high", "xhigh", "max"] | None = None
     mode: Literal["default", "plan"] | None = None
-    engine: Literal["dsh", "codex", "pi"] | None = None
+    engine: Literal["opencode", "dsh", "codex", "pi"] | None = None
     collaboration: Literal["single", "auto", "swarm"] | None = None
     model: str | None = Field(default=None, max_length=200)
     instance_id: str | None = Field(default=None, max_length=200)
@@ -94,8 +94,9 @@ class Decision(StrictModel):
 
 @router.get("/status")
 async def status(local: bool = Depends(agent_access)):
+    opencode = await asyncio.to_thread(opencode_runtime.info)
     dsh = await asyncio.to_thread(dsh_runtime.info)
-    result = dsh.copy()
+    result = opencode.copy()
     result["desktop"] = local
     from .. import engine
 
@@ -137,7 +138,8 @@ async def status(local: bool = Depends(agent_access)):
     aggregate = aggregator.snapshot(2)
     result["model"]["running_requests"] = aggregate["active_requests"]
     result["model"]["waiting_requests"] = aggregate["waiting_requests"]
-    result["engines"] = {"dsh": dsh}
+    result["engines"] = {"opencode": opencode, "dsh": dsh}
+    result["opencode"] = opencode
     result["dsh"] = dsh
     return result
 

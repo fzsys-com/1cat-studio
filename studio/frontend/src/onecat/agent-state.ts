@@ -40,7 +40,7 @@ export type AgentTask = {
   permission?: "danger-full-access" | "workspace-write" | "read-only"; mode?: "default" | "plan"; turn_count?: number;
   thinking?: boolean; thinking_effort?: "low" | "medium" | "high" | "xhigh" | "max" | null; current_turn?: string; turn_started_at?: number; operation?: string;
   execution_permission?: "workspace-write" | "read-only" | "danger-full-access";
-  engine?: "dsh" | "codex" | "pi";
+  engine?: "opencode" | "dsh" | "codex" | "pi";
   collaboration?: "single" | "auto" | "swarm";
   runtime_version?: string;
   swarm_id?: string | null;

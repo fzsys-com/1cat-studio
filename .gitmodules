@@ -1,0 +1,3 @@
+[submodule "studio/third_party/opencode"]
+	path = studio/third_party/opencode
+	url = https://github.com/anomalyco/opencode.git

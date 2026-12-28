@@ -45,6 +45,7 @@ export function DecodeStatus() {
   const label = t("实时聚合 Decode", "Live aggregate Decode");
   const hasRate = displayRate != null && displayRate > 0;
   const buckets = [
+    ["opencode", "OpenCode"],
     ["dsh", "DeepSeek Harness"],
     ["chat", t("聊天", "Chat")],
     ["api", "API"],

@@ -24,7 +24,7 @@ from fastapi import HTTPException
 from .. import db, model_switch, proxy
 from ..config import state_root
 from ..request_metrics import TokenTiming, usage_cache
-from . import desktop, dsh_runtime, engines, pi_runtime, projects, runtime
+from . import desktop, dsh_runtime, engines, opencode_runtime, pi_runtime, projects, runtime
 from .protocol import ResponseStream, convert_input
 
 ACTIVE = {"starting", "running", "waiting", "stopping"}
@@ -198,7 +198,7 @@ def start(
     request_id,
     task_id=None,
     source_thread=None,
-    engine="dsh",
+    engine="opencode",
     collaboration="single",
     operation="turn",
     permission=None,
@@ -211,7 +211,7 @@ def start(
 ):
     if operation not in {"turn", "review", "compact", "skills"}:
         raise ValueError("Unsupported Agent operation")
-    if engine not in {"dsh", "codex", "pi"}:
+    if engine not in {"opencode", "dsh", "codex", "pi"}:
         raise ValueError("Unsupported Agent engine")
     if collaboration not in {"single", "auto", "swarm"}:
         raise ValueError("Unsupported collaboration mode")
@@ -227,6 +227,7 @@ def start(
         not task_id
         or not (
             get(task_id).get("dsh_session_id")
+            or get(task_id).get("opencode_session_id")
             or get(task_id).get("thread_id")
             or get(task_id).get("pi_session_id")
         )
@@ -278,9 +279,9 @@ def start(
         )
     selected = engines.adapter(engine)
     component = selected.info()
-    native = engine == "dsh" or (desktop.private_id(project_id) and engine == "codex" and permission != "read-only" and mode != "plan" and operation == "turn")
+    native = engine in {"opencode", "dsh"} or (desktop.private_id(project_id) and engine == "codex" and permission != "read-only" and mode != "plan" and operation == "turn")
     if not component["installed"] or (not native and not component.get("sandbox_ready", component.get("ready", False))):
-        label = "DeepSeek Harness" if engine == "dsh" else ("Codex" if engine == "codex" else "PI")
+        label = "OpenCode" if engine == "opencode" else "DeepSeek Harness" if engine == "dsh" else ("Codex" if engine == "codex" else "PI")
         raise HTTPException(409, f"{label} 组件或执行环境尚未就绪 / {label} runtime is unavailable")
     if operation == "skills":
         state = db.get("engine", "active", {})
@@ -381,7 +382,7 @@ def start(
         )
     else:
         record.setdefault("model", state["profile"]["served_model_name"])
-    default_perm = "danger-full-access" if engine == "dsh" else "workspace-write"
+    default_perm = "danger-full-access" if engine in {"opencode", "dsh"} else "workspace-write"
     record.update(
         state="starting",
         settled=False,
@@ -405,7 +406,7 @@ def start(
         or record["mode"] == "plan"
         or operation in {"review", "compact", "skills"}
         else record["permission"]
-        if engine == "dsh"
+        if engine in {"opencode", "dsh"}
         else "danger-full-access"
         if desktop.private_id(project_id) and engine == "codex"
         else "workspace-write"
@@ -1431,9 +1432,9 @@ class Run:
     def _collect_turn_candidate_paths(self) -> set[str]:
         candidates = set(getattr(self, "touched_paths", set()))
         turn = self.record.get("current_turn")
-        turn_prefix = f"dsh:{turn}:" if turn else None
+        turn_prefixes = (f"dsh:{turn}:", f"opencode:{turn}:") if turn else None
         for item in self.record.get("items", []):
-            if turn_prefix and not str(item.get("id", "")).startswith(turn_prefix):
+            if turn_prefixes and not str(item.get("id", "")).startswith(turn_prefixes):
                 continue
             if item.get("type") == "fileChange":
                 for ch in item.get("changes") or []:
@@ -1452,9 +1453,9 @@ class Run:
     def _collect_direct_edited_paths(self) -> set[str]:
         direct = set(getattr(self, "direct_edited_paths", set()))
         turn = self.record.get("current_turn")
-        turn_prefix = f"dsh:{turn}:" if turn else None
+        turn_prefixes = (f"dsh:{turn}:", f"opencode:{turn}:") if turn else None
         for item in self.record.get("items", []):
-            if turn_prefix and not str(item.get("id", "")).startswith(turn_prefix):
+            if turn_prefixes and not str(item.get("id", "")).startswith(turn_prefixes):
                 continue
             if item.get("type") == "fileChange":
                 for ch in item.get("changes") or []:
@@ -2028,16 +2029,21 @@ def _extract_dsh_tool_output(content) -> str:
 
 
 class DshRun(Run):
-    """DeepSeek Harness (@deepseek-ai/dsh) ACP v1 stdio runner with full permissions & local model auto-wiring."""
+    """Generic ACP v1 stdio runner (DeepSeek Harness / OpenCode) with local model auto-wiring."""
+
+    engine_key = "dsh"
+    session_field = "dsh_session_id"
+    display_name = "DeepSeek Harness"
+    runtime_module = dsh_runtime
 
     def __init__(self, record, project, prompt):
         super().__init__(record, project, prompt)
         self.record.setdefault("subagents", [])
-        self._dsh_token: str | None = None
+        self._token: str | None = None
         self._proc: asyncio.subprocess.Process | None = None
         self._rpc_seq = 0
         self._pending: dict[int, asyncio.Future] = {}
-        self._session_id: str | None = self.record.get("dsh_session_id")
+        self._session_id: str | None = self.record.get(self.session_field)
         self._stderr_tail: deque[str] = deque(maxlen=40)
         self._cancel_sent = False
         self._proxy_steps: dict[str, dict] = {}
@@ -2052,7 +2058,7 @@ class DshRun(Run):
 
     async def _rpc_call(self, method: str, params: dict, timeout: float = 1800.0) -> dict:
         if not self._proc or not self._proc.stdin:
-            raise RuntimeError("DeepSeek Harness process is not running")
+            raise RuntimeError(f"{self.display_name} process is not running")
         self._rpc_seq += 1
         req_id = self._rpc_seq
         loop = asyncio.get_running_loop()
@@ -2095,7 +2101,7 @@ class DshRun(Run):
                 await self._proc.stdin.drain()
 
     def _close_open_reasoning(self, turn: str) -> None:
-        prefix = f"dsh:{turn}:"
+        prefix = f"{self.engine_key}:{turn}:"
         now_wall = time.time()
         for existing in self.record["items"]:
             if (
@@ -2446,7 +2452,7 @@ class DshRun(Run):
 
         try:
             await asyncio.to_thread(self.snapshot_files)
-            cmd, env, self._dsh_token, workspace = dsh_runtime.prepare(self.project, self.record)
+            cmd, env, self._token, workspace = self.runtime_module.prepare(self.project, self.record)
             self._proc = await asyncio.create_subprocess_exec(
                 *cmd,
                 cwd=str(workspace),
@@ -2485,7 +2491,7 @@ class DshRun(Run):
                     timeout=30.0,
                 )
                 self._session_id = created.get("sessionId")
-                self.record["dsh_session_id"] = self._session_id
+                self.record[self.session_field] = self._session_id
 
             self.record["current_turn"] = db.uid()
             self.record["turn_started_at"] = time.time()
@@ -2493,7 +2499,7 @@ class DshRun(Run):
                 "running",
                 current_turn=self.record["current_turn"],
                 turn_started_at=self.record["turn_started_at"],
-                dsh_session_id=self._session_id,
+                **{self.session_field: self._session_id},
             )
 
             operation = self.record.get("operation")
@@ -2522,7 +2528,7 @@ class DshRun(Run):
                 timeout=1800.0,
             )
             # Mark all streaming items from this turn as finished
-            turn_prefix = f"dsh:{self.record['current_turn']}:"
+            turn_prefix = f"{self.engine_key}:{self.record['current_turn']}:"
             now_wall = time.time()
             for item in self.record["items"]:
                 if item["id"].startswith(turn_prefix) and not item.get("finished"):
@@ -2581,10 +2587,10 @@ class DshRun(Run):
                         await task
             for fut in list(self._pending.values()):
                 if not fut.done():
-                    fut.set_exception(RuntimeError("DeepSeek Harness connection closed"))
+                    fut.set_exception(RuntimeError(f"{self.display_name} connection closed"))
             self._pending.clear()
             await proxy.cancel_agent(self.record["id"])
-            dsh_runtime.revoke_model_token(self._dsh_token)
+            self.runtime_module.revoke_model_token(self._token)
             self._set_live_phase(None)
             now_wall = time.time()
             terminal_status = "cancelled" if self.record.get("state") in {"cancelled", "interrupted"} else "failed"
@@ -2623,3 +2629,12 @@ class DshRun(Run):
 
                 chat_titles.schedule_agent(self.record["id"], self.record.get("model"))
             self.done.set()
+
+
+class OpenCodeRun(DshRun):
+    """OpenCode (anomalyco/opencode) ACP v1 stdio runner."""
+
+    engine_key = "opencode"
+    session_field = "opencode_session_id"
+    display_name = "OpenCode"
+    runtime_module = opencode_runtime

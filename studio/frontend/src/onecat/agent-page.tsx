@@ -81,8 +81,9 @@ type AgentStatus = EngineStatus & {
   desktop?: boolean;
   source: string;
   dsh?: EngineStatus;
+  opencode?: EngineStatus;
   pi?: EngineStatus;
-  engines?: { dsh?: EngineStatus; codex?: EngineStatus; pi?: EngineStatus };
+  engines?: { opencode?: EngineStatus; dsh?: EngineStatus; codex?: EngineStatus; pi?: EngineStatus };
   model: AgentModelInfo;
   models?: AgentModelInfo[];
 };
@@ -514,7 +515,7 @@ export function AgentPage() {
   const { task: taskId, source } = useSearch({ strict: false }) as { task?: string; source?: string };
   const { task, error: connectionError } = useAgentTask(taskId);
   const { data: taskAggregate, error: aggregateError } = useQuery<DecodeAggregate>(
-    task && activeAgent(task.state) && (task.engine === "dsh" || task.engine === "pi")
+    task && activeAgent(task.state) && (task.engine === "opencode" || task.engine === "dsh" || task.engine === "pi")
       ? `/api/requests/aggregate?window_s=2&agent_task_id=${encodeURIComponent(task.id)}`
       : null,
     1000,
@@ -614,7 +615,7 @@ export function AgentPage() {
   const [infoPanel, setInfoPanel] = useState<"status" | "help" | "history" | "permissions" | "model" | null>(null);
   const [permission, setPermission] = useState<"danger-full-access" | "workspace-write" | "read-only">("danger-full-access");
   const [mode, setMode] = useState<"default" | "plan">("default");
-  const agentEngine = taskId ? task?.engine || "dsh" : "dsh";
+  const agentEngine = taskId ? task?.engine || "opencode" : "opencode";
   const collaboration = taskId && task?.engine === "pi" ? task.collaboration || "single" : "single";
 
   const permissionLabel = (value?: string) =>
@@ -749,7 +750,7 @@ export function AgentPage() {
 
   const running = activeAgent(task?.state) || task?.settled === false;
   const isActiveView = Boolean(taskId || optimistic);
-  const canSteer = task?.state === "running" && task?.operation === "turn" && !!task.current_turn && task?.engine !== "dsh";
+  const canSteer = task?.state === "running" && task?.operation === "turn" && !!task.current_turn && task?.engine !== "dsh" && task?.engine !== "opencode";
 
   const activeToolItem = running
     ? [...(task?.items || [])].reverse().find((it) => it.type === "commandExecution" && !it.finished)
@@ -881,14 +882,16 @@ export function AgentPage() {
   }, [isActiveView, !!task, running]);
 
   const selectedRuntime =
-    agentEngine === "dsh"
-      ? status?.dsh || status?.engines?.dsh || status
-      : agentEngine === "pi"
-        ? status?.pi || status?.engines?.pi
-        : status;
+    agentEngine === "opencode"
+      ? status?.opencode || status?.engines?.opencode || status
+      : agentEngine === "dsh"
+        ? status?.dsh || status?.engines?.dsh || status
+        : agentEngine === "pi"
+          ? status?.pi || status?.engines?.pi
+          : status;
   const engineReady =
     !!selectedRuntime?.installed &&
-    (agentEngine === "dsh"
+    (agentEngine === "opencode" || agentEngine === "dsh"
       ? selectedRuntime.ready !== false
       : agentEngine === "pi"
         ? !!selectedRuntime.ready
@@ -1344,10 +1347,10 @@ export function AgentPage() {
               className="oc-agent-engine-badge"
               data-ready={engineReady ? "true" : "false"}
               onClick={() => setInfoPanel("status")}
-              title={t("查看 DeepSeek Harness 引擎与权限详情", "View DeepSeek Harness engine and permission details")}
+              title={agentEngine === "opencode" ? t("查看 OpenCode 引擎与权限详情", "View OpenCode engine and permission details") : t("查看 DeepSeek Harness 引擎与权限详情", "View DeepSeek Harness engine and permission details")}
             >
               <span className="oc-agent-engine-dot" aria-hidden="true" />
-              <span>DeepSeek Harness</span>
+              <span>{agentEngine === "opencode" ? "OpenCode" : "DeepSeek Harness"}</span>
               {selectedRuntime?.version && <small>{selectedRuntime.version}</small>}
             </button>
             <Button
@@ -2278,7 +2281,7 @@ export function AgentPage() {
               )}
               <dt>{t("底层引擎", "Agent engine")}</dt>
               <dd>
-                {agentEngine === "dsh" ? "DeepSeek Harness" : agentEngine === "pi" ? "PI" : "Codex"}{" "}
+                {agentEngine === "opencode" ? "OpenCode" : agentEngine === "dsh" ? "DeepSeek Harness" : agentEngine === "pi" ? "PI" : "Codex"}{" "}
                 {task?.runtime_version || task?.codex_version || selectedRuntime?.version || ""}
               </dd>
               <dt>{task ? t("本轮执行权限", "Turn permissions") : t("权限", "Permissions")}</dt>

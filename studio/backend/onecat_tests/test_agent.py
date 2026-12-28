@@ -538,6 +538,7 @@ async def test_shutdown_does_not_interrupt_cleanup_of_stopped_task(project, mode
             cleaned.set()
 
     monkeypatch.setattr(tasks.Run, "execute", execute)
+    monkeypatch.setattr(tasks.DshRun, "execute", execute)
     record = tasks.start(project["id"], "go", "shutdown-race")
     await started.wait()
     await tasks.cancel(record["id"])

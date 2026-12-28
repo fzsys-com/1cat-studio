@@ -93,7 +93,7 @@ def test_native_modes_and_outer_sandbox_keep_pi_quantity_policy(project, monkeyp
 def test_default_api_and_unavailable_pi_do_not_fall_back(project, monkeypatch):
     from onecat.app import create_app
     defaults = NewTask(project_id=project["id"], prompt="hello", request_id="request-1")
-    assert (defaults.engine, defaults.collaboration) == ("codex", "single")
+    assert (defaults.engine, defaults.collaboration) == ("opencode", "single")
     monkeypatch.setattr(pi_runtime, "info", lambda: {"installed": False, "ready": False, "sandbox_ready": True,
                                                    "version": pi_runtime.VERSION, "protocol_version": 2})
     monkeypatch.setattr(runtime, "info", lambda: {"installed": True, "sandbox_ready": True, "version": runtime.VERSION})

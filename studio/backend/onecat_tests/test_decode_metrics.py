@@ -17,7 +17,7 @@ def test_first_batch_buckets_scope_idle_decay_and_restart():
         aggregate.observe(bucket, event([3, 4, 5, 6]), now=0.5)
     result = aggregate.snapshot(2, now=0.6)
     assert result["decode_tokens_s"] == 8
-    assert result["buckets"] == {"total": 8, "dsh": 0, "pi": 2, "codex": 2, "chat": 2, "api": 2}
+    assert result["buckets"] == {"total": 8, "opencode": 0, "dsh": 0, "pi": 2, "codex": 2, "chat": 2, "api": 2}
     assert aggregate.snapshot(2, "pi", now=0.6)["decode_tokens_s"] == 2
     assert result["decode_tokens"] == 16
     assert result["observed_tokens"] == 24

@@ -124,7 +124,7 @@ function sourceMeta(row: RequestRecord, t: (zh: string, en: string) => string) {
     const engine = row.metrics?.agent_engine;
     return {
       kind: "agent",
-      label: engine === "dsh" ? "DeepSeek Harness" : engine === "pi" ? "PI" : engine === "codex" ? "Codex" : "Agent",
+      label: engine === "opencode" ? "OpenCode" : engine === "dsh" ? "DeepSeek Harness" : engine === "pi" ? "PI" : engine === "codex" ? "Codex" : "Agent",
     };
   }
   return { kind: "api", label: "API" };

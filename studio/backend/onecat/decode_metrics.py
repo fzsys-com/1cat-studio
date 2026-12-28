@@ -14,7 +14,7 @@ from collections import deque
 from dataclasses import dataclass, field
 from threading import RLock
 
-BUCKETS = ("dsh", "pi", "codex", "chat", "api")
+BUCKETS = ("opencode", "dsh", "pi", "codex", "chat", "api")
 
 
 @dataclass

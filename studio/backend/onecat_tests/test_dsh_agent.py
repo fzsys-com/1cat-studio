@@ -11,8 +11,7 @@ from onecat import db
 from onecat.agent import dsh_runtime, engines, tasks
 
 
-def test_dsh_is_default_engine_adapter():
-    assert engines.adapter().name == "dsh"
+def test_dsh_is_registered_engine_adapter():
     assert engines.adapter("dsh").name == "dsh"
     assert engines.adapter("dsh").version == dsh_runtime.VERSION
 
