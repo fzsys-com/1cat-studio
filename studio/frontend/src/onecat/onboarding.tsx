@@ -1319,7 +1319,7 @@ export function OnboardingExperience({
                 exit={{ opacity: 0, x: dir * -24 }}
                 transition={{ duration: 0.32, ease: TEXT_EASE }}
               >
-                <h2>{t("内置 DeepSeek Harness Agent", "Built-in Coding Agent")}</h2>
+                <h2>{t("内置 OpenCode Agent", "Built-in Coding Agent")}</h2>
                 <p className="oc-ob-lead">
                   {t("本地自主编程、文件修改与实时 HTML 预览", "Autonomous local coding with live HTML preview")}
                 </p>

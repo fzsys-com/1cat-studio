@@ -903,7 +903,7 @@ export function AgentPage() {
       : !engineReady
         ? selectedRuntime?.error ||
           selectedRuntime?.sandbox_error ||
-          t("DeepSeek Harness 运行环境不可用，请检查安装状态。", "DeepSeek Harness is unavailable. Check the runtime setup.")
+          t(agentEngine === "dsh" ? "DeepSeek Harness 运行环境不可用，请检查安装状态。" : "OpenCode 运行环境不可用，请检查安装状态。", agentEngine === "dsh" ? "DeepSeek Harness is unavailable. Check the runtime setup." : "OpenCode is unavailable. Check the runtime setup.")
         : !activeAgentModel?.ready
           ? t("请在输入框下方选择并启动模型。", "Choose and start a model below the input.")
           : !activeAgentModel?.tool_calling
@@ -1427,10 +1427,9 @@ export function AgentPage() {
               >
                 <h1>{t("Agent 工作台", "Agent workspace")}</h1>
                 <p>
-                  {t(
-                    "由 DeepSeek Harness 驱动，默认开放完全权限并自动接入当前模型。",
-                    "Powered by DeepSeek Harness with full access and automatic local model wiring.",
-                  )}
+                  {agentEngine === "dsh"
+                    ? t("由 DeepSeek Harness 驱动，默认开放完全权限并自动接入当前模型。", "Powered by DeepSeek Harness with full access and automatic local model wiring.")
+                    : t("由 OpenCode 驱动，默认开放完全权限并自动接入当前模型。", "Powered by OpenCode with full access and automatic local model wiring.")}
                 </p>
                 {!project && (
                   <Button onClick={() => setProjectModal("create")}>
@@ -2237,10 +2236,9 @@ export function AgentPage() {
               </select>
             </Field>
             <p className="oc-agent-note">
-              {t(
-                "DeepSeek Harness 默认使用完全权限并自动放行工具调用，自动接入当前本地推理模型。权限更改在下一轮任务生效。",
-                "DeepSeek Harness defaults to full access with automatic tool approval and wires directly to the active local model. Permission changes apply on the next turn.",
-              )}
+              {agentEngine === "dsh"
+                ? t("DeepSeek Harness 默认使用完全权限并自动放行工具调用，自动接入当前本地推理模型。权限更改在下一轮任务生效。", "DeepSeek Harness defaults to full access with automatic tool approval and wires directly to the active local model. Permission changes apply on the next turn.")
+                : t("OpenCode 默认使用完全权限并自动放行工具调用，自动接入当前本地推理模型。权限更改在下一轮任务生效。", "OpenCode defaults to full access with automatic tool approval and wires directly to the active local model. Permission changes apply on the next turn.")}
             </p>
             <Button onClick={() => setInfoPanel(null)}>{t("完成", "Done")}</Button>
           </div>
@@ -2262,10 +2260,9 @@ export function AgentPage() {
               </button>
             ))}
             <p className="oc-agent-note">
-              {t(
-                "底层引擎为 DeepSeek Harness（ACP v1），自动接入当前运行模型并默认开启完全权限。",
-                "Powered by DeepSeek Harness (ACP v1), automatically connected to the active local model with full permissions by default.",
-              )}
+              {agentEngine === "dsh"
+                ? t("底层引擎为 DeepSeek Harness（ACP v1），自动接入当前运行模型并默认开启完全权限。", "Powered by DeepSeek Harness (ACP v1), automatically connected to the active local model with full permissions by default.")
+                : t("底层引擎为 OpenCode（ACP v1），自动接入当前运行模型并默认开启完全权限。", "Powered by OpenCode (ACP v1), automatically connected to the active local model with full permissions by default.")}
             </p>
           </div>
         ) : (

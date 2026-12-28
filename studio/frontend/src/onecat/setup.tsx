@@ -266,10 +266,10 @@ export function SetupPage() {
         </p>
       </div>
       <div className="oc-panel oc-agent-component">
-        <div><h2>{t("Agent 引擎", "Agent engine")} · DeepSeek Harness {agent?.version || ""}</h2>
+        <div><h2>{t("Agent 引擎", "Agent engine")} · OpenCode {agent?.version || ""}</h2>
           <p className="oc-muted">{agent?.installed && agent.ready !== false
-            ? t("已内置 DeepSeek Harness，默认完全权限并自动接入当前运行模型。", "Bundled DeepSeek Harness is ready with full access and automatic model wiring.")
-            : t("DeepSeek Harness 运行环境未就绪，请检查安装包完整性。", "DeepSeek Harness runtime is not ready. Check the installation.")}</p></div>
+            ? t("已内置 OpenCode，默认完全权限并自动接入当前运行模型。", "Bundled OpenCode is ready with full access and automatic model wiring.")
+            : t("OpenCode 运行环境未就绪，请检查安装包完整性。", "OpenCode runtime is not ready. Check the installation.")}</p></div>
         <Button variant="outline" asChild><Link to="/agent">{t("打开 Agent", "Open Agent")}<ArrowRight /></Link></Button>
       </div>
       </details>

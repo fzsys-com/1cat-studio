@@ -348,12 +348,12 @@ export function AgentProjectsModal({
             <p className="oc-agent-note">
               {createKind === "local"
                 ? t(
-                    "DeepSeek Harness 将直接以完全权限在所选目录中工作；之后移除工作区时不会删除磁盘上的原始文件。",
-                    "DeepSeek Harness works directly in this folder with full access. Removing the workspace never deletes files on disk.",
+                    "OpenCode 将直接以完全权限在所选目录中工作；之后移除工作区时不会删除磁盘上的原始文件。",
+                    "OpenCode works directly in this folder with full access. Removing the workspace never deletes files on disk.",
                   )
                 : t(
-                    "项目拥有独立工作目录，DeepSeek Harness 默认以完全权限在该目录中执行命令与读写文件，随时支持打包下载。",
-                    "Each workspace gets its own directory where DeepSeek Harness runs with full permissions. Download as ZIP anytime.",
+                    "项目拥有独立工作目录，OpenCode 默认以完全权限在该目录中执行命令与读写文件，随时支持打包下载。",
+                    "Each workspace gets its own directory where OpenCode runs with full permissions. Download as ZIP anytime.",
                   )}
             </p>
             <div className="oc-project-form-actions">
