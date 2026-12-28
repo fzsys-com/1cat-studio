@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>1Cat Studio — 本地大模型、Agent 与视觉创作工作台</title>
-  <meta name="description" content="1Cat Studio 是面向个人开发者与自托管团队的 Linux NVIDIA GPU 本地 AI 工作台：1CatRT 纯 Rust 原生推理加速、DeepSeek Harness 本地 Agent、实时代码沙箱预览、Z-Image / H3 创作画布与多卡能效监测。" />
+  <meta name="description" content="1Cat Studio 是面向个人开发者与自托管团队的 Linux NVIDIA GPU 本地 AI 工作台：1CatRT 纯 Rust 原生推理加速、OpenCode 本地 Agent、实时代码沙箱预览、Z-Image / H3 创作画布与多卡能效监测。" />
   <link rel="icon" type="image/jpeg" href="/assets/onecat.jpg" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
@@ -62,7 +62,7 @@
         <div class="container">
           <div class="hero-eyebrow hero-stagger d1">
             <span class="eyebrow-chip" data-bind="version">v1.1.0</span>
-            <span>原生支持 1CatRT 2.1.0 纯 Rust 引擎 × DeepSeek Harness · Linux GPU 工作台</span>
+            <span>原生支持 1CatRT 2.1.0 纯 Rust 引擎 × OpenCode · Linux GPU 工作台</span>
           </div>
 
           <h1 class="hero-stagger d2">
@@ -116,14 +116,14 @@
                   </div>
                 </div>
                 <div class="stage-viewport">
-                  <img id="showcase-img" src="/assets/agent-dsh-dark.png" alt="1Cat Studio DeepSeek Harness Agent 界面预览" />
+                  <img id="showcase-img" src="/assets/agent-dsh-dark.png" alt="1Cat Studio OpenCode Agent 界面预览" />
                 </div>
                 <div class="stage-caption-bar">
                   <div>
                     <div class="stage-caption-title" id="showcase-title">本地代码与文件任务 Agent</div>
-                    <div class="stage-caption-desc" id="showcase-desc">原生集成 DeepSeek Harness，按项目工作区分组、多会话并行、实时首字延迟/吞吐/工具耗时 HUD 与文件差异审阅。</div>
+                    <div class="stage-caption-desc" id="showcase-desc">原生集成 OpenCode，按项目工作区分组、多会话并行、实时首字延迟/吞吐/工具耗时 HUD 与文件差异审阅。</div>
                   </div>
-                  <span class="stage-caption-badge" id="showcase-badge">DeepSeek Harness · 实时遥测</span>
+                  <span class="stage-caption-badge" id="showcase-badge">OpenCode · 实时遥测</span>
                 </div>
               </div>
             </div>
@@ -159,13 +159,13 @@
         </div>
       </section>
 
-      <!-- LIVE Interactive Lab: Speculative Speed Visualizer + DeepSeek Harness Simulator -->
+      <!-- LIVE Interactive Lab: Speculative Speed Visualizer + OpenCode Simulator -->
       <section class="section" id="live-lab">
         <div class="container">
           <div class="section-header reveal">
             <span class="section-kicker">INTERACTIVE LAB</span>
             <h2>别只看文字介绍，直接感受引擎的丝滑</h2>
-            <p>亲自切换 1CatRT 纯 Rust 推测解码引擎与 DeepSeek Harness 任务流，直观看到本地算力如何被榨干。</p>
+            <p>亲自切换 1CatRT 纯 Rust 推测解码引擎与 OpenCode 任务流，直观看到本地算力如何被榨干。</p>
           </div>
 
           <div class="live-lab-grid reveal">
@@ -213,11 +213,11 @@
               </div>
             </div>
 
-            <!-- Right: DeepSeek Harness Interactive Agent Demo -->
+            <!-- Right: OpenCode Interactive Agent Demo -->
             <div class="lab-card">
               <div class="lab-head">
                 <div>
-                  <h3>DeepSeek Harness 本地 Agent 实时演示</h3>
+                  <h3>OpenCode 本地 Agent 实时演示</h3>
                   <p>点击任一工程任务，体验思考折叠、工具并行与底部实时遥测 HUD</p>
                 </div>
                 <span class="tag green">全权限本地执行</span>
@@ -232,7 +232,7 @@
               <div class="agent-sim-box">
                 <div class="agent-sim-header">
                   <span id="sim-workspace">workspace / 1cat-studio-api</span>
-                  <span style="color:#4ade80;">● DeepSeek Harness 0.3.0-rc.5</span>
+                  <span style="color:#4ade80;">● OpenCode 2.6.7</span>
                 </div>
                 <div class="agent-sim-body" id="agent-sim-body"></div>
                 <div class="agent-sim-hud" id="agent-sim-hud">
@@ -261,7 +261,7 @@
               <div class="bento-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
               </div>
-              <h3>DeepSeek Harness 本地 Agent 工作台</h3>
+              <h3>OpenCode 本地 Agent 工作台</h3>
               <p>原生对接当前运行模型，左侧按项目目录分组并支持同一工作区内多会话并行执行。首轮对话自动提炼精简标题，思考卡片默认紧凑折叠不占屏，底部 HUD 实时呈现首字延迟、生成速度与工具耗时。</p>
               <div class="bento-visual">
                 <svg class="flow-svg" viewBox="0 0 560 54" width="100%" height="54" fill="none">
@@ -269,7 +269,7 @@
                   <text x="65" y="31" text-anchor="middle" fill="#ffd2c4" font-size="11.5" font-family="monospace">工作区 / 多会话</text>
                   <path class="flow-dash" d="M124 27 H198" stroke="#ff5b2e" stroke-width="2"/>
                   <rect x="198" y="10" width="154" height="34" rx="10" fill="rgba(56,189,248,0.14)" stroke="rgba(56,189,248,0.45)"/>
-                  <text x="275" y="31" text-anchor="middle" fill="#bae6fd" font-size="11.5" font-family="monospace">DeepSeek Harness</text>
+                  <text x="275" y="31" text-anchor="middle" fill="#bae6fd" font-size="11.5" font-family="monospace">OpenCode</text>
                   <path class="flow-dash" d="M352 27 H426" stroke="#38bdf8" stroke-width="2"/>
                   <rect x="426" y="10" width="128" height="34" rx="10" fill="rgba(34,197,94,0.14)" stroke="rgba(34,197,94,0.45)"/>
                   <text x="490" y="31" text-anchor="middle" fill="#bbf7d0" font-size="11.5" font-family="monospace">文件 Diff &amp; HUD</text>
@@ -405,7 +405,7 @@
           <div class="section-header reveal">
             <span class="section-kicker">DEPLOY IN MINUTES</span>
             <h2>一条命令或一个 .deb 包，三分钟上线</h2>
-            <p>内置前端、后端、DeepSeek Harness 运行时、GPU 最小权限授权与 systemd 守护进程，开箱即用。</p>
+            <p>内置前端、后端、OpenCode 运行时、GPU 最小权限授权与 systemd 守护进程，开箱即用。</p>
           </div>
 
           <div class="download-grid reveal">
@@ -526,7 +526,7 @@
             </div>
             <div class="faq-item">
               <h3>安装包里包含大模型权重吗？</h3>
-              <p>不包含。<code>.deb</code> 安装包仅约 156 MB，包含 Studio 管理端、Web 界面与 DeepSeek Harness 组件。启动后可在「设置 → 存储与磁盘」选择大容量数据盘，再从模型库一键下载适配模型或导入已有权重目录。</p>
+              <p>不包含。<code>.deb</code> 安装包仅约 156 MB，包含 Studio 管理端、Web 界面与 OpenCode 组件。启动后可在「设置 → 存储与磁盘」选择大容量数据盘，再从模型库一键下载适配模型或导入已有权重目录。</p>
             </div>
             <div class="faq-item">
               <h3>Tesla V100（16GB / 32GB）能顺畅运行吗？</h3>

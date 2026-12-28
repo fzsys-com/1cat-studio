@@ -165,18 +165,18 @@ export function AgentSidebar({
       {open && (
         <motion.aside
           key="agent-sidebar"
-          className="oc-dsh-sidebar"
+          className="oc-agent-sidebar"
           aria-label={t("工作区与会话", "Workspaces and sessions")}
           initial={enabled ? { width: 0, opacity: 0 } : false}
           animate={{ width: 272, opacity: 1 }}
           exit={enabled ? { width: 0, opacity: 0 } : undefined}
           transition={enabled ? { duration: 0.24, ease: MOTION.ease } : { duration: 0 }}
         >
-          <div className="oc-dsh-sidebar-inner">
-            <div className="oc-dsh-sidebar-top">
+          <div className="oc-agent-sidebar-inner">
+            <div className="oc-agent-sidebar-top">
               <button
                 type="button"
-                className="oc-dsh-new-session"
+                className="oc-agent-sidebar-new-session"
                 onClick={() => {
                   const target = currentProjectId || projects[0]?.id;
                   if (target) onNewSession(target);
@@ -198,9 +198,9 @@ export function AgentSidebar({
               </Button>
             </div>
 
-            <div className="oc-dsh-section-header">
+            <div className="oc-agent-sidebar-section-header">
               <span>{t("工作区", "Workspaces")}</span>
-              <div className="oc-dsh-section-actions">
+              <div className="oc-agent-sidebar-section-actions">
                 <button
                   type="button"
                   className={searchOpen ? "is-active" : ""}
@@ -227,13 +227,13 @@ export function AgentSidebar({
             <AnimatePresence initial={false}>
               {searchOpen && (
                 <motion.div
-                  className="oc-dsh-search-wrap"
+                  className="oc-agent-sidebar-search-wrap"
                   initial={enabled ? { height: 0, opacity: 0 } : false}
                   animate={{ height: "auto", opacity: 1 }}
                   exit={enabled ? { height: 0, opacity: 0 } : undefined}
                   transition={enabled ? { duration: 0.18, ease: MOTION.ease } : { duration: 0 }}
                 >
-                  <div className="oc-dsh-search-box">
+                  <div className="oc-agent-sidebar-search-box">
                     <Search size={13} />
                     <Input
                       autoFocus
@@ -252,7 +252,7 @@ export function AgentSidebar({
               )}
             </AnimatePresence>
 
-            <div className="oc-dsh-tree">
+            <div className="oc-agent-sidebar-tree">
               {grouped.map(({ project, sessions }) => {
                 const isCollapsed = !query.trim() && !!collapsedProjects[project.id];
                 const showAll = !!query.trim() || !!expandedLimits[project.id];
@@ -263,11 +263,11 @@ export function AgentSidebar({
                 return (
                   <div
                     key={project.id}
-                    className={"oc-dsh-group" + (isSelectedProject ? " is-selected" : "")}
+                    className={"oc-agent-sidebar-group" + (isSelectedProject ? " is-selected" : "")}
                   >
                     {editingProjId === project.id ? (
                       <form
-                        className="oc-dsh-inline-edit"
+                        className="oc-agent-sidebar-inline-edit"
                         onSubmit={(e) => {
                           e.preventDefault();
                           void saveProjectName(project.id);
@@ -290,10 +290,10 @@ export function AgentSidebar({
                         </button>
                       </form>
                     ) : (
-                      <div className="oc-dsh-group-row" title={project.workspace || project.name}>
+                      <div className="oc-agent-sidebar-group-row" title={project.workspace || project.name}>
                         <button
                           type="button"
-                          className="oc-dsh-group-toggle"
+                          className="oc-agent-sidebar-group-toggle"
                           aria-expanded={!isCollapsed}
                           onClick={() =>
                             setCollapsedProjects((prev) => ({ ...prev, [project.id]: !isCollapsed }))
@@ -301,12 +301,12 @@ export function AgentSidebar({
                         >
                           <ChevronRight
                             size={12}
-                            className={"oc-dsh-group-caret" + (!isCollapsed ? " is-open" : "")}
+                            className={"oc-agent-sidebar-group-caret" + (!isCollapsed ? " is-open" : "")}
                           />
                           {isCollapsed ? <Folder size={14} /> : <FolderOpen size={14} />}
-                          <span className="oc-dsh-group-name">{project.name}</span>
+                          <span className="oc-agent-sidebar-group-name">{project.name}</span>
                         </button>
-                        <div className="oc-dsh-group-actions">
+                        <div className="oc-agent-sidebar-group-actions">
                           <button
                             type="button"
                             title={t(`在「${project.name}」新建会话`, `New session in ${project.name}`)}
@@ -367,7 +367,7 @@ export function AgentSidebar({
                     )}
 
                     {!isCollapsed && (
-                      <div className="oc-dsh-sessions">
+                      <div className="oc-agent-sidebar-sessions">
                         {visibleSessions.map((session) => {
                           const isCurrent = session.id === currentTaskId;
                           const isRunning = activeAgent(session.state);
@@ -375,7 +375,7 @@ export function AgentSidebar({
                             return (
                               <form
                                 key={session.id}
-                                className="oc-dsh-inline-edit is-session"
+                                className="oc-agent-sidebar-inline-edit is-session"
                                 onSubmit={(e) => {
                                   e.preventDefault();
                                   void saveTaskTitle(session.id);
@@ -404,21 +404,21 @@ export function AgentSidebar({
                               key={session.id}
                               layout={enabled ? "position" : false}
                               transition={enabled ? SPRING.fluid : { duration: 0 }}
-                              className={"oc-dsh-session-row" + (isCurrent ? " is-active" : "")}
+                              className={"oc-agent-sidebar-session-row" + (isCurrent ? " is-active" : "")}
                             >
                               <Link
                                 to="/agent"
                                 search={{ task: session.id }}
-                                className="oc-dsh-session-link"
+                                className="oc-agent-sidebar-session-link"
                                 title={session.title}
                               >
-                                {isRunning && <LoaderCircle size={12} className="animate-spin oc-dsh-spin" />}
-                                <span className="oc-dsh-session-title">{session.title || t("未命名会话", "Untitled session")}</span>
-                                <span className="oc-dsh-session-age">
+                                {isRunning && <LoaderCircle size={12} className="animate-spin oc-agent-sidebar-spin" />}
+                                <span className="oc-agent-sidebar-session-title">{session.title || t("未命名会话", "Untitled session")}</span>
+                                <span className="oc-agent-sidebar-session-age">
                                   {compactAge(session.updated_at || session.created_at, t)}
                                 </span>
                               </Link>
-                              <div className="oc-dsh-session-hover-actions">
+                              <div className="oc-agent-sidebar-session-hover-actions">
                                 <button
                                   type="button"
                                   title={t("重命名会话", "Rename session")}
@@ -453,7 +453,7 @@ export function AgentSidebar({
                         {hiddenCount > 0 && (
                           <button
                             type="button"
-                            className="oc-dsh-expand-more"
+                            className="oc-agent-sidebar-expand-more"
                             onClick={() => setExpandedLimits((prev) => ({ ...prev, [project.id]: true }))}
                           >
                             {t(`展开其余 ${hiddenCount} 个会话`, `Show ${hiddenCount} more sessions`)}
@@ -462,7 +462,7 @@ export function AgentSidebar({
                         {showAll && !query.trim() && sessions.length > INITIAL_VISIBLE && (
                           <button
                             type="button"
-                            className="oc-dsh-expand-more"
+                            className="oc-agent-sidebar-expand-more"
                             onClick={() => setExpandedLimits((prev) => ({ ...prev, [project.id]: false }))}
                           >
                             {t("收起部分会话", "Show fewer")}
@@ -471,7 +471,7 @@ export function AgentSidebar({
                         {!sessions.length && (
                           <button
                             type="button"
-                            className="oc-dsh-empty-session"
+                            className="oc-agent-sidebar-empty-session"
                             onClick={() => onNewSession(project.id)}
                           >
                             <Plus size={12} />
@@ -485,7 +485,7 @@ export function AgentSidebar({
               })}
 
               {!grouped.length && (
-                <div className="oc-dsh-tree-empty">
+                <div className="oc-agent-sidebar-tree-empty">
                   <p>{query.trim() ? t("没有匹配的工作区或会话", "No matching workspaces or sessions") : t("暂无工作区", "No workspaces yet")}</p>
                   {!query.trim() && (
                     <Button size="sm" variant="outline" onClick={onOpenCreateWorkspace}>
@@ -497,7 +497,7 @@ export function AgentSidebar({
               )}
             </div>
 
-            <div className="oc-dsh-sidebar-footer">
+            <div className="oc-agent-sidebar-footer">
               <button type="button" onClick={onOpenManageWorkspaces}>
                 <MoreHorizontal size={14} />
                 <span>{t("管理全部工作区", "Manage all workspaces")}</span>

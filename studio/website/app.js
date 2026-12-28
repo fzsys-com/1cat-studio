@@ -3,7 +3,7 @@
     version: "1.1.0-d73454db83",
     deb_version: "1.1.0+1798361187.d73454db83",
     display_name: "1Cat Studio 1.1.0",
-    headline: "全面适配 1CatRT 2.1.0 · 原生 MiniMax-H3 图/视频 · NVLink 实时光纤看板 · 内置 DSH 0.3.0-rc.5",
+    headline: "全面适配 1CatRT 2.1.0 · 原生 MiniMax-H3 图/视频 · NVLink 实时光纤看板 · 内置 OpenCode 2.6.7",
     url: "/releases/onecat-studio_1.1.0+1798361187.d73454db83_amd64.deb",
     mirrors: ["http://156.226.174.161:8089/onecat/studio/onecat-studio_1.1.0+1798361187.d73454db83_amd64.deb"],
     sha256: "dd71de1c02befc214642fbc375bb0185c831eb61ab4e95b72993eab4d0bbce66",
@@ -34,9 +34,9 @@
       },
       {
         category: "Agent 与测速体验升级",
-        title: "内置升级 DeepSeek Harness 0.3.0-rc.5 · 修复工具调用测速与图片气泡展示",
+        title: "内置升级 OpenCode 2.6.7 · 修复工具调用测速与图片气泡展示",
         items: [
-          "随 Studio 打包同步升级内置 DeepSeek Harness 至 0.3.0-rc.5 并自动清理旧版本依赖",
+          "随 Studio 打包同步升级内置 OpenCode 至 2.6.7 并自动清理旧版本依赖",
           "修复 1CatRT 2.1.0 增量工具调用流导致生成速度时有时无及底栏/顶栏跳变的问题，优先采纳服务端精确 usage.timings 与 onecat_* 指标，锁定速度胶囊宽度消除抖动",
           "Agent 粘贴图片改为气泡内直接渲染圆角缩略图与点击大图灯箱，支持防清理持久化镜像，并将 read_image 工具卡片优化为「查看图片」"
         ]
@@ -56,13 +56,13 @@
   const SHOWCASE_ITEMS = [
     {
       id: "agent",
-      label: "DeepSeek Harness Agent",
+      label: "OpenCode Agent",
       url: "1cat-studio.local:8888/agent",
       imgLight: "/assets/agent-dsh.png",
       imgDark: "/assets/agent-dsh-dark.png",
       title: "本地代码与文件任务 Agent",
-      desc: "原生集成 DeepSeek Harness，按项目工作区分组、多会话并行、实时首字延迟/吞吐/工具耗时 HUD 与文件差异审阅。",
-      badge: "DeepSeek Harness · 实时遥测"
+      desc: "原生集成 OpenCode，按项目工作区分组、多会话并行、实时首字延迟/吞吐/工具耗时 HUD 与文件差异审阅。",
+      badge: "OpenCode · 实时遥测"
     },
     {
       id: "chat",
@@ -153,7 +153,7 @@
         { type: "think", label: "思考过程 · 已折叠", text: "分析 app.py 路由依赖与 SSE 异步流式背压…", badge: "0.4s" },
         { type: "tool",  label: "读取文件", text: "read_file studio/backend/onecat/app.py (L340-L410)", badge: "18 ms" },
         { type: "tool",  label: "修改代码", text: "edit_file 合并 SSE 增量刷新至 rAF 帧预算", badge: "32 ms" },
-        { type: "tool",  label: "执行命令", text: "pytest -q onecat_tests/test_dsh_agent.py → 20 passed", badge: "90 ms" }
+        { type: "tool",  label: "执行命令", text: "pytest -q onecat_tests/test_opencode_agent.py → 6 passed", badge: "90 ms" }
       ],
       result: "✓ 已完成路由解耦并消除流式重绘抖动，20 项自动化测试全部通过。"
     },
@@ -573,7 +573,7 @@
     renderStep();
   }
 
-  /* ── 6. LIVE Interactive DeepSeek Harness Agent Simulator ─── */
+  /* ── 6. LIVE Interactive OpenCode Agent Simulator ─── */
   function runAgentScenario(key) {
     agentTimers.forEach(clearTimeout);
     agentTimers = [];

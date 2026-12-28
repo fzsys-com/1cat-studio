@@ -992,7 +992,7 @@ html[data-theme="light"] .engine-pill { background: rgba(17, 17, 22, 0.04); }
   transition: width 380ms var(--ease);
 }
 
-/* ── Live Interactive DeepSeek Harness Agent Simulator ────── */
+/* ── Live Interactive OpenCode Agent Simulator ────── */
 .agent-sim-box {
   border-radius: var(--radius-md);
   background: #0a0a0f;

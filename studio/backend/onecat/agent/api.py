@@ -449,7 +449,17 @@ async def continue_task(task_id: str, data: ContinueTask):
         data.prompt,
         data.request_id,
         task_id=task_id,
-        engine=data.engine or record.get("engine", "dsh"),
+        engine=data.engine
+        or record.get("engine")
+        or (
+            "opencode"
+            if record.get("opencode_session_id")
+            else "dsh"
+            if record.get("dsh_session_id")
+            else "pi"
+            if record.get("pi_session_id")
+            else "codex"
+        ),
         collaboration=data.collaboration or record.get("collaboration", "single"),
         operation=data.operation,
         permission=data.permission,

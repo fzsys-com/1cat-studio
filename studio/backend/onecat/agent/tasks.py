@@ -2128,7 +2128,7 @@ class DshRun(Run):
         if isinstance(r_text, str) and r_text:
             item_id = step.get("reasoning_id")
             if not item_id:
-                item_id = f"dsh:{turn}:stream:{request_id}:reasoning"
+                item_id = f"{self.engine_key}:{turn}:stream:{request_id}:reasoning"
                 step["reasoning_id"] = item_id
                 item = {
                     "id": item_id,
@@ -2154,7 +2154,7 @@ class DshRun(Run):
                 self._close_open_reasoning(turn)
             item_id = step.get("message_id")
             if not item_id:
-                item_id = f"dsh:{turn}:stream:{request_id}:agentMessage"
+                item_id = f"{self.engine_key}:{turn}:stream:{request_id}:agentMessage"
                 step["message_id"] = item_id
                 item = {
                     "id": item_id,
@@ -2240,7 +2240,7 @@ class DshRun(Run):
                         item["text"] = text[:512000]
                         self.emit({"type": "item", "item": item})
                     return
-            item_id = f"dsh:{turn}:{mid}:{item_type}"
+            item_id = f"{self.engine_key}:{turn}:{mid}:{item_type}"
             item = self.item(item_id)
             if item is None:
                 item = {
@@ -2260,7 +2260,7 @@ class DshRun(Run):
             self._close_open_reasoning(turn)
             self._set_live_phase(None)
             call_id = str(update.get("toolCallId") or db.uid())
-            item_id = f"dsh:{turn}:tool:{call_id}"
+            item_id = f"{self.engine_key}:{turn}:tool:{call_id}"
             title = str(update.get("title") or "tool")
             raw_input = update.get("rawInput")
             self.record_touched_input(raw_input, tool_name=title)
@@ -2292,7 +2292,7 @@ class DshRun(Run):
             self.emit({"type": "item", "item": item})
         elif kind == "tool_call_update":
             call_id = str(update.get("toolCallId") or "")
-            item_id = f"dsh:{turn}:tool:{call_id}"
+            item_id = f"{self.engine_key}:{turn}:tool:{call_id}"
             item = self.item(item_id)
             if item is None:
                 item = {

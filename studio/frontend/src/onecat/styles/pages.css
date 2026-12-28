@@ -6367,8 +6367,8 @@ details[data-expanding="false"] > summary .lucide-chevron-down {
   gap: 12px;
 }
 
-/* ===== DeepSeek Harness Style Grouped Workspace & Sessions Sidebar ===== */
-.oc-dsh-sidebar {
+/* ===== Agent Sidebar: Grouped Workspace & Sessions ===== */
+.oc-agent-sidebar {
   flex-shrink: 0;
   height: 100%;
   min-height: 0;
@@ -6376,7 +6376,7 @@ details[data-expanding="false"] > summary .lucide-chevron-down {
   border-right: 1px solid var(--border);
   background: color-mix(in srgb, var(--card) 58%, var(--background));
 }
-.oc-dsh-sidebar-inner {
+.oc-agent-sidebar-inner {
   width: 272px;
   height: 100%;
   display: flex;
@@ -6385,12 +6385,12 @@ details[data-expanding="false"] > summary .lucide-chevron-down {
   padding: 10px 10px 8px;
   gap: 6px;
 }
-.oc-dsh-sidebar-top {
+.oc-agent-sidebar-top {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.oc-dsh-new-session {
+.oc-agent-sidebar-new-session {
   flex: 1;
   display: inline-flex;
   align-items: center;
@@ -6408,14 +6408,14 @@ details[data-expanding="false"] > summary .lucide-chevron-down {
   box-shadow: var(--oc-shadow-control);
   transition: border-color var(--oc-motion-fast), background var(--oc-motion-fast), transform var(--oc-motion-fast);
 }
-.oc-dsh-new-session:hover {
+.oc-agent-sidebar-new-session:hover {
   border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
   background: var(--secondary);
 }
-.oc-dsh-new-session:active {
+.oc-agent-sidebar-new-session:active {
   transform: scale(0.985);
 }
-.oc-dsh-section-header {
+.oc-agent-sidebar-section-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -6424,12 +6424,12 @@ details[data-expanding="false"] > summary .lucide-chevron-down {
   font-weight: 550;
   color: var(--muted-foreground);
 }
-.oc-dsh-section-actions {
+.oc-agent-sidebar-section-actions {
   display: inline-flex;
   align-items: center;
   gap: 2px;
 }
-.oc-dsh-section-actions button {
+.oc-agent-sidebar-section-actions button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -6442,34 +6442,34 @@ details[data-expanding="false"] > summary .lucide-chevron-down {
   cursor: pointer;
   transition: background var(--oc-motion-fast), color var(--oc-motion-fast);
 }
-.oc-dsh-section-actions button:hover,
-.oc-dsh-section-actions button.is-active {
+.oc-agent-sidebar-section-actions button:hover,
+.oc-agent-sidebar-section-actions button.is-active {
   background: var(--secondary);
   color: var(--foreground);
 }
-.oc-dsh-search-wrap {
+.oc-agent-sidebar-search-wrap {
   overflow: hidden;
 }
-.oc-dsh-search-box {
+.oc-agent-sidebar-search-box {
   position: relative;
   display: flex;
   align-items: center;
   padding: 0 2px 4px;
 }
-.oc-dsh-search-box > svg {
+.oc-agent-sidebar-search-box > svg {
   position: absolute;
   left: 11px;
   color: var(--muted-foreground);
   pointer-events: none;
 }
-.oc-dsh-search-box input {
+.oc-agent-sidebar-search-box input {
   height: 32px;
   padding-left: 30px;
   padding-right: 26px;
   font-size: 12.5px;
   border-radius: 8px;
 }
-.oc-dsh-search-box > button {
+.oc-agent-sidebar-search-box > button {
   position: absolute;
   right: 8px;
   border: 0;
@@ -6478,7 +6478,7 @@ details[data-expanding="false"] > summary .lucide-chevron-down {
   cursor: pointer;
   padding: 2px;
 }
-.oc-dsh-tree {
+.oc-agent-sidebar-tree {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -6487,12 +6487,12 @@ details[data-expanding="false"] > summary .lucide-chevron-down {
   gap: 8px;
   padding-right: 2px;
 }
-.oc-dsh-group {
+.oc-agent-sidebar-group {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-.oc-dsh-group-row {
+.oc-agent-sidebar-group-row {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -6500,10 +6500,10 @@ details[data-expanding="false"] > summary .lucide-chevron-down {
   padding: 2px 4px;
   transition: background var(--oc-motion-fast);
 }
-.oc-dsh-group-row:hover {
+.oc-agent-sidebar-group-row:hover {
   background: color-mix(in srgb, var(--secondary) 75%, transparent);
 }
-.oc-dsh-group-toggle {
+.oc-agent-sidebar-group-toggle {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -6518,37 +6518,37 @@ details[data-expanding="false"] > summary .lucide-chevron-down {
   text-align: left;
   cursor: pointer;
 }
-.oc-dsh-group-toggle svg {
+.oc-agent-sidebar-group-toggle svg {
   color: var(--muted-foreground);
   flex-shrink: 0;
 }
-.oc-dsh-group.is-selected .oc-dsh-group-toggle > svg:nth-child(2) {
+.oc-agent-sidebar-group.is-selected .oc-agent-sidebar-group-toggle > svg:nth-child(2) {
   color: var(--oc-accent-text, var(--primary));
 }
-.oc-dsh-group-caret {
+.oc-agent-sidebar-group-caret {
   transition: transform 160ms ease;
 }
-.oc-dsh-group-caret.is-open {
+.oc-agent-sidebar-group-caret.is-open {
   transform: rotate(90deg);
 }
-.oc-dsh-group-name {
+.oc-agent-sidebar-group-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.oc-dsh-group-actions {
+.oc-agent-sidebar-group-actions {
   display: inline-flex;
   align-items: center;
   gap: 2px;
   opacity: 0;
   transition: opacity 140ms ease;
 }
-.oc-dsh-group-row:hover .oc-dsh-group-actions,
-.oc-dsh-group-row:focus-within .oc-dsh-group-actions,
-.oc-dsh-group.is-selected .oc-dsh-group-actions {
+.oc-agent-sidebar-group-row:hover .oc-agent-sidebar-group-actions,
+.oc-agent-sidebar-group-row:focus-within .oc-agent-sidebar-group-actions,
+.oc-agent-sidebar-group.is-selected .oc-agent-sidebar-group-actions {
   opacity: 1;
 }
-.oc-dsh-group-actions button {
+.oc-agent-sidebar-group-actions button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -6560,30 +6560,30 @@ details[data-expanding="false"] > summary .lucide-chevron-down {
   color: var(--muted-foreground);
   cursor: pointer;
 }
-.oc-dsh-group-actions button:hover {
+.oc-agent-sidebar-group-actions button:hover {
   background: var(--card);
   color: var(--foreground);
 }
-.oc-dsh-sessions {
+.oc-agent-sidebar-sessions {
   display: flex;
   flex-direction: column;
   gap: 1px;
   padding-left: 16px;
 }
-.oc-dsh-session-row {
+.oc-agent-sidebar-session-row {
   position: relative;
   display: flex;
   align-items: center;
   border-radius: 8px;
   transition: background var(--oc-motion-fast);
 }
-.oc-dsh-session-row:hover {
+.oc-agent-sidebar-session-row:hover {
   background: color-mix(in srgb, var(--secondary) 80%, transparent);
 }
-.oc-dsh-session-row.is-active {
+.oc-agent-sidebar-session-row.is-active {
   background: color-mix(in srgb, var(--primary) 12%, var(--secondary));
 }
-.oc-dsh-session-link {
+.oc-agent-sidebar-session-link {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -6595,28 +6595,28 @@ details[data-expanding="false"] > summary .lucide-chevron-down {
   font-size: 12.5px;
   line-height: 1.35;
 }
-.oc-dsh-session-row.is-active .oc-dsh-session-link {
+.oc-agent-sidebar-session-row.is-active .oc-agent-sidebar-session-link {
   font-weight: 560;
 }
-.oc-dsh-spin {
+.oc-agent-sidebar-spin {
   flex-shrink: 0;
   color: var(--oc-accent-text, var(--primary));
 }
-.oc-dsh-session-title {
+.oc-agent-sidebar-session-title {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.oc-dsh-session-age {
+.oc-agent-sidebar-session-age {
   flex-shrink: 0;
   font-size: 11px;
   color: var(--muted-foreground);
   font-variant-numeric: tabular-nums;
   transition: opacity 120ms ease;
 }
-.oc-dsh-session-hover-actions {
+.oc-agent-sidebar-session-hover-actions {
   position: absolute;
   right: 4px;
   display: inline-flex;
@@ -6626,16 +6626,16 @@ details[data-expanding="false"] > summary .lucide-chevron-down {
   pointer-events: none;
   transition: opacity 120ms ease;
 }
-.oc-dsh-session-row:hover .oc-dsh-session-age,
-.oc-dsh-session-row:focus-within .oc-dsh-session-age {
+.oc-agent-sidebar-session-row:hover .oc-agent-sidebar-session-age,
+.oc-agent-sidebar-session-row:focus-within .oc-agent-sidebar-session-age {
   opacity: 0;
 }
-.oc-dsh-session-row:hover .oc-dsh-session-hover-actions,
-.oc-dsh-session-row:focus-within .oc-dsh-session-hover-actions {
+.oc-agent-sidebar-session-row:hover .oc-agent-sidebar-session-hover-actions,
+.oc-agent-sidebar-session-row:focus-within .oc-agent-sidebar-session-hover-actions {
   opacity: 1;
   pointer-events: auto;
 }
-.oc-dsh-session-hover-actions button {
+.oc-agent-sidebar-session-hover-actions button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -6647,12 +6647,12 @@ details[data-expanding="false"] > summary .lucide-chevron-down {
   color: var(--muted-foreground);
   cursor: pointer;
 }
-.oc-dsh-session-hover-actions button:hover {
+.oc-agent-sidebar-session-hover-actions button:hover {
   color: var(--foreground);
   background: var(--card);
 }
-.oc-dsh-expand-more,
-.oc-dsh-empty-session {
+.oc-agent-sidebar-expand-more,
+.oc-agent-sidebar-empty-session {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -6665,23 +6665,23 @@ details[data-expanding="false"] > summary .lucide-chevron-down {
   text-align: left;
   cursor: pointer;
 }
-.oc-dsh-expand-more:hover,
-.oc-dsh-empty-session:hover {
+.oc-agent-sidebar-expand-more:hover,
+.oc-agent-sidebar-empty-session:hover {
   color: var(--foreground);
   background: color-mix(in srgb, var(--secondary) 70%, transparent);
 }
-.oc-dsh-inline-edit {
+.oc-agent-sidebar-inline-edit {
   display: flex;
   align-items: center;
   gap: 4px;
   padding: 2px 4px;
 }
-.oc-dsh-inline-edit input {
+.oc-agent-sidebar-inline-edit input {
   height: 28px;
   font-size: 12.5px;
   padding: 2px 8px;
 }
-.oc-dsh-inline-edit button {
+.oc-agent-sidebar-inline-edit button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -6694,7 +6694,7 @@ details[data-expanding="false"] > summary .lucide-chevron-down {
   cursor: pointer;
   flex-shrink: 0;
 }
-.oc-dsh-tree-empty {
+.oc-agent-sidebar-tree-empty {
   padding: 28px 12px;
   text-align: center;
   color: var(--muted-foreground);
@@ -6704,11 +6704,11 @@ details[data-expanding="false"] > summary .lucide-chevron-down {
   align-items: center;
   gap: 10px;
 }
-.oc-dsh-sidebar-footer {
+.oc-agent-sidebar-footer {
   border-top: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
   padding-top: 6px;
 }
-.oc-dsh-sidebar-footer button {
+.oc-agent-sidebar-footer button {
   width: 100%;
   display: flex;
   align-items: center;
@@ -6721,7 +6721,7 @@ details[data-expanding="false"] > summary .lucide-chevron-down {
   font-size: 12.5px;
   cursor: pointer;
 }
-.oc-dsh-sidebar-footer button:hover {
+.oc-agent-sidebar-footer button:hover {
   background: var(--secondary);
   color: var(--foreground);
 }
@@ -6858,7 +6858,7 @@ details[data-expanding="false"] > summary .lucide-chevron-down {
 }
 
 @media (max-width: 960px) {
-  .oc-dsh-sidebar {
+  .oc-agent-sidebar {
     position: absolute;
     left: 0;
     top: 0;
