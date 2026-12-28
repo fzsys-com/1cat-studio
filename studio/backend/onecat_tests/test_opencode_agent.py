@@ -89,3 +89,51 @@ def test_opencode_runtime_prepare_missing_binary_raises(monkeypatch):
     monkeypatch.setattr(opencode_runtime, "_resolve_binary", lambda: (None, None))
     with pytest.raises(ValueError, match="OpenCode"):
         opencode_runtime.prepare({"id": "p"}, {"id": "t", "model": "m"})
+
+
+def test_internal_agent_endpoint_accepts_opencode_token(monkeypatch):
+    """Regression: internal agent auth must consult the opencode token store."""
+    import httpx
+    from fastapi.testclient import TestClient
+
+    from onecat import db, proxy
+
+    state = {"state": "ready", "port": 1234, "profile_id": "p", "launch_id": "one",
+             "profile": {"name": "Local", "served_model_name": "local", "gpu_uuids": [], "max_num_seqs": 2}}
+    db.put("engine", "active", state)
+    record = {"id": "task-oc", "project_id": "project", "state": "running", "items": [], "approvals": [],
+              "model_calls": 0, "usage": {"input_tokens": 0, "output_tokens": 0, "cached_tokens": 0,
+              "missing_calls": 0, "cache_missing_calls": 0}}
+    tasks.runs["task-oc"] = tasks.OpenCodeRun(record, {"id": "project"}, "test")
+    token = opencode_runtime.issue_model_token(
+        "task-oc", "project", None, engine_identity=proxy.instance_identity(state))
+    try:
+        original = httpx.AsyncClient
+
+        async def handler(request):
+            assert request.headers.get("authorization") != "Bearer " + token
+            return httpx.Response(200, json={"choices": [], "usage": {"prompt_tokens": 10, "completion_tokens": 2}})
+
+        async def empty(*args):
+            return {}
+
+        monkeypatch.setattr(proxy, "engine_metrics", empty)
+        monkeypatch.setattr(proxy, "enrich", empty)
+        monkeypatch.setattr(proxy.httpx, "AsyncClient",
+                            lambda **kwargs: original(transport=httpx.MockTransport(handler), **kwargs))
+        from onecat.app import create_app
+
+        client = TestClient(create_app())
+        data = {"model": "local", "messages": [], "stream": False}
+        assert client.post("/internal/agent/v1/chat/completions", json=data).status_code == 401
+        response = client.post("/internal/agent/v1/chat/completions",
+                               headers={"Authorization": "Bearer " + token}, json=data)
+        assert response.status_code == 200
+        with db.connect() as conn:
+            row = conn.execute("SELECT source, metrics FROM requests").fetchone()
+        assert row[0] == "agent"
+        assert json.loads(row[1])["agent_engine"] == "opencode"
+    finally:
+        opencode_runtime.revoke_model_token(token)
+        tasks.runs.pop("task-oc", None)
+    assert opencode_runtime.model_context(token) is None

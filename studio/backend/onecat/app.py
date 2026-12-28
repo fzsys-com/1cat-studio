@@ -2288,11 +2288,16 @@ def create_app() -> FastAPI:
     # rolling Decode aggregate.
     async def internal_pi_context(request: Request):
         from .agent.dsh_runtime import model_context as dsh_model_context
+        from .agent.opencode_runtime import model_context as opencode_model_context
         from .agent.pi_runtime import model_context as pi_model_context
 
         authorization = request.headers.get("authorization", "")
         token = authorization[7:] if authorization.lower().startswith("bearer ") else ""
-        context = dsh_model_context(token) or pi_model_context(token)
+        context = (
+            dsh_model_context(token)
+            or opencode_model_context(token)
+            or pi_model_context(token)
+        )
         if not context:
             raise HTTPException(401, "Agent model token is missing or expired")
         request.state.onecat_agent_context = context
