@@ -104,6 +104,13 @@ export function ThinkingToggle({ value, effort, onChange, support, disabled }: {
           </div>
           <input type="range" className="oc-thinking-slider" min={0} max={stops.length - 1} step={1} value={index}
             aria-label={t("思考强度", "Thinking strength")} aria-valuetext={label} aria-describedby={hintId} disabled={disabled}
+            onPointerDown={event => {
+              // Firefox does not seek on track click, so map the press position to the nearest stop explicitly.
+              const rect = event.currentTarget.getBoundingClientRect();
+              const fraction = rect.width ? (event.clientX - rect.left) / rect.width : 0;
+              const position = Math.min(stops.length - 1, Math.max(0, Math.round(fraction * (stops.length - 1))));
+              if (position !== index) select(position);
+            }}
             onChange={event => select(Number(event.target.value))} />
           <div className="oc-thinking-levels">{names.map((name, position) =>
             <button key={name} type="button" aria-pressed={index === position} disabled={disabled}
