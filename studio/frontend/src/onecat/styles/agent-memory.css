@@ -1,0 +1,171 @@
+/* Agent memory & skills panel (workbench info dialog). */
+
+/* Composer trigger: icon-only sibling of .oc-agent-permission (pages.css). */
+.oc-agent-memory-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  padding: 6px;
+  border-radius: 10px;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.oc-agent-memory-trigger:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.oc-agent-memory-trigger svg { flex-shrink: 0; }
+
+.oc-agent-memory {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: min(560px, 80vw);
+}
+
+.oc-agent-memory-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.oc-agent-memory-tabs,
+.oc-agent-memory-scope {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 8px);
+  background: var(--muted);
+}
+
+.oc-agent-memory-tabs button,
+.oc-agent-memory-scope button {
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: calc(var(--radius, 8px) - 2px);
+  cursor: pointer;
+}
+
+.oc-agent-memory-tabs button.active,
+.oc-agent-memory-scope button.active {
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+}
+
+.oc-agent-memory-tabs button:disabled,
+.oc-agent-memory-scope button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.oc-agent-memory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.oc-agent-memory-list > button {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  text-align: left;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.oc-agent-memory-list > button:hover {
+  background: var(--accent);
+}
+
+.oc-agent-memory-list > button.active {
+  border-color: var(--border);
+  background: var(--accent);
+}
+
+.oc-agent-memory-list > button strong {
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.oc-agent-memory-desc {
+  color: var(--muted-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.oc-agent-memory-list time {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.oc-agent-memory-create {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+}
+
+.oc-agent-memory-create-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.oc-agent-memory-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+.oc-agent-memory-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.oc-agent-memory-editor-head > div {
+  display: flex;
+  gap: 6px;
+}
+
+.oc-agent-memory-editor textarea {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  resize: vertical;
+}
+
+.oc-agent-memory-notice {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  margin: 0;
+}

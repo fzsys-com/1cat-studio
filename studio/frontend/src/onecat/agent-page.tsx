@@ -6,6 +6,7 @@ import {
   ArrowDown,
   ArrowUp,
   Bot,
+  Brain,
   Check,
   ChevronDown,
   Download,
@@ -35,6 +36,7 @@ import {
 import { Button, Input, Textarea } from "@/onecat/ui";
 import { api, ApiError, copyText, mutation, newMessageId, refreshData, useQuery, type Message, type Thread, type DecodeAggregate } from "./api";
 import { CopyButton, ErrorNotice, Field, Modal, format, useText } from "./common";
+import { AgentMemoryPanel } from "./agent-memory";
 import { useBrowserState } from "./browser-state";
 import { Markdown } from "./markdown";
 import { PreviewBoundary } from "./preview-boundary";
@@ -612,7 +614,7 @@ export function AgentPage() {
   const [notice, setNotice] = useState("");
   const [commandIndex, setCommandIndex] = useState(0);
   const [commandDismissed, setCommandDismissed] = useState(false);
-  const [infoPanel, setInfoPanel] = useState<"status" | "help" | "history" | "permissions" | "model" | null>(null);
+  const [infoPanel, setInfoPanel] = useState<"status" | "help" | "history" | "permissions" | "model" | "memory" | null>(null);
   const [permission, setPermission] = useState<"danger-full-access" | "workspace-write" | "read-only">("danger-full-access");
   const [mode, setMode] = useState<"default" | "plan">("default");
   const agentEngine = taskId ? task?.engine || "opencode" : "opencode";
@@ -1902,6 +1904,15 @@ export function AgentPage() {
               </Button>
               <button
                 type="button"
+                className="oc-agent-memory-trigger"
+                aria-label={t("管理 Agent 记忆与技能", "Manage agent memory and skills")}
+                title={t("管理 Agent 记忆与技能", "Manage agent memory and skills")}
+                onClick={() => setInfoPanel("memory")}
+              >
+                <Brain size={14} />
+              </button>
+              <button
+                type="button"
                 className="oc-agent-permission"
                 disabled={running || busy}
                 onClick={() => setInfoPanel("permissions")}
@@ -2212,10 +2223,14 @@ export function AgentPage() {
               ? t("继续任务", "Resume a task")
               : infoPanel === "permissions"
                 ? t("工作方式", "Working mode")
-                : t("模型与任务信息", "Model and task details")
+                : infoPanel === "memory"
+                  ? t("Agent 记忆与技能", "Agent memory & skills")
+                  : t("模型与任务信息", "Model and task details")
         }
       >
-        {infoPanel === "permissions" ? (
+        {infoPanel === "memory" ? (
+          <AgentMemoryPanel projectId={projectId} />
+        ) : infoPanel === "permissions" ? (
           <div className="oc-agent-details">
             <Field label={t("工作模式", "Mode")}>
               <select value={mode} disabled={running || busy} onChange={(e) => setMode(e.target.value as typeof mode)}>
