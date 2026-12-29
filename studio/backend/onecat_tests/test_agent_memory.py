@@ -75,12 +75,12 @@ def test_injection_config_lists_only_existing_dirs(client, project):
     assert memory.injection_config(ws) == {"instructions": [], "skills": []}
     (memory.state_root() / "agent" / "memory").mkdir(parents=True)
     cfg = memory.injection_config(ws)
-    assert cfg["instructions"] == [str(memory.state_root() / "agent" / "memory")]
+    assert cfg["instructions"] == [str(memory.state_root() / "agent" / "memory") + "/*.md"]
     assert cfg["skills"] == []
     client.put("/api/agent/skills/demo", params={"project": pid}, json={"content": "---\n---\nx"})
     cfg = memory.injection_config(ws)
     assert str(ws / ".agent" / "skills") in cfg["skills"]
-    assert str(ws / ".agent" / "memory") not in cfg["instructions"]
+    assert not any(entry.startswith(str(ws / ".agent" / "memory")) for entry in cfg["instructions"])
 
 
 def test_prepare_merges_memory_and_skills_into_opencode_config(tmp_path, monkeypatch):
@@ -98,7 +98,7 @@ def test_prepare_merges_memory_and_skills_into_opencode_config(tmp_path, monkeyp
     _, env, _token, workspace = opencode_runtime.prepare({"id": pid, "name": "X"}, task)
     assert workspace == ws
     config = json.loads(env["OPENCODE_CONFIG_CONTENT"])
-    assert config["instructions"] == [str(memory.state_root() / "agent" / "memory")]
+    assert config["instructions"] == [str(memory.state_root() / "agent" / "memory") + "/*.md"]
     assert config["skills"] == [str(ws / ".agent" / "skills")]
 
 

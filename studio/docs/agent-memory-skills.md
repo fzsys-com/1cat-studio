@@ -6,9 +6,9 @@
 
 studio 已整合 opencode 运行时，但 opencode 的记忆/技能能力没有落地到 studio：
 
-- opencode 原生支持 `instructions`（ambient instructions，文件或目录）与
-  `skills`（技能发现目录，`<name>/SKILL.md`）配置字段（见
-  `third_party/opencode/packages/schema/src/config.ts`）。
+- opencode 原生支持 `instructions`（ambient instructions，路径按 glob 展开，
+  目录本身不匹配）与 `skills`（技能发现目录，`<name>/SKILL.md`）配置字段
+  （见 `third_party/opencode/packages/schema/src/config.ts`）。
 - 每任务 HOME 隔离后，`~/.config/opencode` 全局配置不可达，记忆与技能必须
   走显式配置路径。
 - 用户需要在工作台直接管理 agent 的记忆与技能，而不是手工编辑文件。
@@ -32,9 +32,13 @@ studio 已整合 opencode 运行时，但 opencode 的记忆/技能能力没有�
 prepare 时把存在的目录合并进任务配置：
 
 ```python
-config["instructions"] += [全局记忆目录, 项目记忆目录]   # opencode 原生 ambient instructions
-config["skills"]       += [全局技能目录, 项目技能目录]   # 原生技能发现 + skill 工具
+config["instructions"] += [全局记忆目录/*.md, 项目记忆目录/*.md]   # 原生 ambient instructions（glob）
+config["skills"]       += [全局技能目录, 项目技能目录]             # 原生技能发现 + skill 工具
 ```
+
+注意：`instructions` 的路径按 glob 模式展开（opencode 的 glob 带 `nodir`，
+裸目录永远匹配不到），所以记忆目录必须带 `/*.md` 后缀；`skills` 的路径则
+作为目录根被递归扫描（找 `<name>/SKILL.md`），传目录本身即可。
 
 - 只读任务照旧注入（读无碍，写已被 permission 挡在工作区内）。
 - dsh/pi 备用引擎不受影响：文件就是普通 markdown，不依赖 opencode 注入。

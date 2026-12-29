@@ -165,16 +165,19 @@ def delete_entry(kind: str, project_id: str | None, name: str) -> None:
 
 
 def injection_config(workspace: Path) -> dict:
-    """Directories OpenCode should receive as instructions/skills for a task.
+    """Sources OpenCode should receive as instructions/skills for a task.
 
     Only existing directories are returned, so an empty store stays silent.
+    Memory directories are passed as ``<dir>/*.md`` globs: opencode expands
+    configured instruction paths as glob patterns (directories themselves are
+    never matched), while skill paths are scanned as directory roots.
     """
     instructions: list[str] = []
     skills: list[str] = []
     for root in (state_root() / "agent", Path(workspace) / ".agent"):
         memory = root / "memory"
         if memory.is_dir():
-            instructions.append(str(memory))
+            instructions.append(str(memory) + "/*.md")
         skill_dir = root / "skills"
         if skill_dir.is_dir():
             skills.append(str(skill_dir))
