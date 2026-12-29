@@ -228,6 +228,19 @@ def prepare(project: dict, task: dict) -> tuple[list[str], dict[str, str], str, 
                 "apply_patch": "deny",
             }
 
+        # Studio-managed memory & skills ride along as native opencode
+        # ambient instructions / skill sources (see agent/memory.py).
+        from .memory import injection_config
+
+        extra = injection_config(workspace)
+        for key in ("instructions", "skills"):
+            merged = list(config.get(key) or [])
+            for entry in extra[key]:
+                if entry not in merged:
+                    merged.append(entry)
+            if merged:
+                config[key] = merged
+
         env = {
             **os.environ,
             "PATH": os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin"),

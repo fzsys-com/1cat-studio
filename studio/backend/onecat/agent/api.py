@@ -20,7 +20,7 @@ from starlette.responses import StreamingResponse
 from .. import auth, db
 from ..config import state_root
 from ..schemas import DEFAULT_MAX_NUM_SEQS, StrictModel
-from . import desktop, dsh_runtime, opencode_runtime, pi_runtime, projects, runtime, tasks
+from . import desktop, dsh_runtime, memory, opencode_runtime, pi_runtime, projects, runtime, tasks
 
 def agent_access(request: Request):
     local = desktop.local_session(request)
@@ -556,3 +556,52 @@ async def events(task_id: str, request: Request):
         media_type="text/event-stream",
         headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
     )
+
+
+class AgentEntry(StrictModel):
+    content: str = Field(max_length=400_000)
+
+
+# --- Agent memory & skills (project scope via ?project=<id>, else global) ---
+
+
+@router.get("/memory")
+def list_agent_memory(project: str | None = Query(default=None)):
+    return memory.list_entries("memory", project)
+
+
+@router.get("/memory/{name}")
+def read_agent_memory(name: str, project: str | None = Query(default=None)):
+    return memory.read_entry("memory", project, name)
+
+
+@router.put("/memory/{name}")
+def put_agent_memory(name: str, data: AgentEntry, project: str | None = Query(default=None)):
+    return memory.write_entry("memory", project, name, data.content)
+
+
+@router.delete("/memory/{name}")
+def delete_agent_memory(name: str, project: str | None = Query(default=None)):
+    memory.delete_entry("memory", project, name)
+    return {"ok": True}
+
+
+@router.get("/skills")
+def list_agent_skills(project: str | None = Query(default=None)):
+    return memory.list_entries("skills", project)
+
+
+@router.get("/skills/{name}")
+def read_agent_skill(name: str, project: str | None = Query(default=None)):
+    return memory.read_entry("skills", project, name)
+
+
+@router.put("/skills/{name}")
+def put_agent_skill(name: str, data: AgentEntry, project: str | None = Query(default=None)):
+    return memory.write_entry("skills", project, name, data.content)
+
+
+@router.delete("/skills/{name}")
+def delete_agent_skill(name: str, project: str | None = Query(default=None)):
+    memory.delete_entry("skills", project, name)
+    return {"ok": True}
