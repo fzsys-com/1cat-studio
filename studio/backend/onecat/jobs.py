@@ -3,16 +3,20 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import signal
 import subprocess
 import sys
 import time
 
+import httpx
 import psutil
 
 from . import db
 from .config import backend_root, initialize_paths
+
+logger = logging.getLogger(__name__)
 
 TERMINAL = {"completed", "failed", "cancelled", "paused"}
 DOWNLOAD_CANCEL_GRACE = 5
@@ -30,6 +34,60 @@ def same_process(pid: int | None, created: float | None) -> bool:
         return abs(proc.create_time() - created) < 0.01 and proc.status() != psutil.STATUS_ZOMBIE
     except psutil.Error:
         return False
+
+
+def engine_answers(data: dict) -> bool:
+    """True when the tracked engine's own port answers any HTTP response.
+
+    Even a 4xx/5xx proves a live serving process is listening; only
+    connection failures mean "no answer". Used to confirm process death
+    before declaring it, so one transient psutil/proc read error can never
+    silently fail a healthy engine (2026-12-30: four live engines were
+    marked crashed in 0.45s and the API stayed down until a manual reload).
+    """
+    port = data.get("port")
+    if not port:
+        return False
+    api_key = str(data.get("api_key") or "")
+    headers = {"Authorization": "Bearer " + api_key} if api_key else {}
+    try:
+        base = f"http://127.0.0.1:{int(port)}"
+    except (TypeError, ValueError):
+        return False
+    try:
+        with httpx.Client(timeout=2.0, trust_env=False) as client:
+            for path in ("/ready", "/health"):
+                try:
+                    client.get(base + path, headers=headers)
+                    return True
+                except Exception:
+                    continue
+    except Exception:
+        pass
+    return False
+
+
+def process_dead(data: dict) -> bool:
+    """True only when the tracked engine process is confirmed dead.
+
+    ``same_process`` alone can produce false negatives from transient
+    psutil errors; before believing one, confirm with an HTTP probe of the
+    engine's own port. If it still answers, the process is alive: keep the
+    instance untouched and log the contradiction instead of failing it.
+    """
+    pid = data.get("pid")
+    if not pid:
+        return False
+    if same_process(pid, data.get("process_created")):
+        return False
+    if engine_answers(data):
+        logger.warning(
+            "Engine pid %s failed the psutil liveness check but port %s still answers HTTP; treating as alive",
+            pid,
+            data.get("port"),
+        )
+        return False
+    return True
 
 
 def create_job(kind: str, payload: dict) -> dict:

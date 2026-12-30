@@ -22,7 +22,7 @@ import psutil
 
 from . import db, native_rt
 from .config import state_root
-from .jobs import Cancelled, Job, same_process
+from .jobs import Cancelled, Job, process_dead, same_process
 from .runtime_environment import runtime_environment
 from .schemas import Profile
 
@@ -539,7 +539,15 @@ def status() -> dict:
     refreshed: list[dict] = []
     for item in tracked:
         cur = item
-        if cur.get("pid") and not same_process(cur["pid"], cur.get("process_created")):
+        if process_dead(cur):
+            logger.warning(
+                "Marking engine instance %s failed: process %s (created %s) confirmed dead; state=%s port=%s",
+                cur.get("instance_id") or cur.get("launch_id") or cur.get("job_id"),
+                cur.get("pid"),
+                cur.get("process_created"),
+                cur.get("state"),
+                cur.get("port"),
+            )
             crash_msg, crash_detail = diagnose_unexpected_exit(cur)
             patched = patch_instance(
                 cur,
@@ -591,7 +599,14 @@ def status() -> dict:
         sync_primary_active()
 
     data = private_state()
-    if data.get("pid") and not same_process(data["pid"], data.get("process_created")):
+    if process_dead(data):
+        logger.warning(
+            "Marking primary engine state failed: process %s (created %s) confirmed dead; state=%s port=%s",
+            data.get("pid"),
+            data.get("process_created"),
+            data.get("state"),
+            data.get("port"),
+        )
         crash_msg, crash_detail = diagnose_unexpected_exit(data)
         with contextlib.suppress(Exception):
             from . import crash_reporter
@@ -2464,7 +2479,7 @@ def start(job: Job, profile_id: str):
         with httpx.Client(timeout=2, trust_env=False) as client:
             while time.monotonic() < deadline:
                 job.check_cancelled()
-                if not same_process(data["pid"], data["process_created"]):
+                if process_dead(data):
                     raise RuntimeError(engine_failure_message(logfile, key))
                 try:
                     cur_size = logfile.stat().st_size

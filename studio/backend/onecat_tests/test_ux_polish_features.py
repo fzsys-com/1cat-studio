@@ -728,7 +728,9 @@ def test_lifecycle_throttles_steady_ready_writes(monkeypatch):
     from onecat import lifecycle
 
     patched_calls = []
-    monkeypatch.setattr(lifecycle, "same_process", lambda pid, created: True)
+    # Liveness now flows through process_dead (psutil verdict + HTTP confirm);
+    # this test is about write throttling, so pin "process is alive".
+    monkeypatch.setattr(lifecycle, "process_dead", lambda data: False)
     monkeypatch.setattr(lifecycle, "healthy", lambda data: True)
     monkeypatch.setattr(lifecycle, "patch_instance", lambda data, patch: patched_calls.append(patch) or True)
 

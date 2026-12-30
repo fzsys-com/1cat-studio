@@ -4,13 +4,16 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 import time
 
 import httpx
 
 from . import db
-from .jobs import TERMINAL, same_process
+from .jobs import TERMINAL, process_dead, same_process
+
+logger = logging.getLogger(__name__)
 
 PHASES = (
     "checking",
@@ -227,8 +230,16 @@ def _reconcile_one(data: dict) -> bool:
     job = db.get("jobs", data.get("job_id", ""), {})
     if job.get("cancel_requested") or data.get("state") == "stopping":
         return False
-    alive = same_process(data["pid"], data.get("process_created"))
+    alive = not process_dead(data)
     if not alive:
+        logger.warning(
+            "Reconcile: marking instance %s failed: process %s (created %s) confirmed dead; state=%s port=%s",
+            data.get("instance_id") or data.get("launch_id") or data.get("job_id"),
+            data.get("pid"),
+            data.get("process_created"),
+            data.get("state"),
+            data.get("port"),
+        )
         crash_msg, crash_detail = engine.diagnose_unexpected_exit(data)
         patched = patch_instance(
             data,
